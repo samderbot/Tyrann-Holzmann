@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>HOLZMANN: Der Schrecken des Klassenzimmers</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: rgba(15, 23, 42, 0.82);
+    --line: rgba(148, 163, 184, 0.25);
+    --accent: #38bdf8;
+    --danger: #f43f5e;
+    --warn: #f59e0b;
+    --ok: #22c55e;
+    --text: #f8fafc;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+  .glass {
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  .btn {
+    border: 1px solid rgba(255,255,255,0.18);
+    background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(59,130,246,0.2));
+    color: #fff;
+    font-weight: 700;
+    padding: 12px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform .12s, background .15s;
+    font-size: 15px;
+  }
+  .btn:hover { background: linear-gradient(135deg, rgba(56,189,248,0.45), rgba(59,130,246,0.35)); transform: translateY(-1px); }
+  .btn:active { transform: scale(0.96); }
+  .btn-danger { background: linear-gradient(135deg, rgba(244,63,94,0.35), rgba(225,29,72,0.25)); }
+  .btn-ok { background: linear-gradient(135deg, rgba(34,197,94,0.35), rgba(22,163,74,0.25)); }
+
+  /* Hauptmenü */
+  #menuOverlay {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: flex-start;
+    padding: max(20px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    background: linear-gradient(90deg, rgba(11,16,32,0.88) 0%, rgba(11,16,32,0.45) 55%, rgba(11,16,32,0.12) 100%);
+    z-index: 20;
+  }
+  .menu-card { width: min(440px, 94vw); padding: 26px; display: flex; flex-direction: column; gap: 14px; }
+  .menu-title { margin: 0; font-size: clamp(26px, 4vw, 38px); line-height: 1.05; letter-spacing: -0.02em; }
+  .menu-sub { color: #cbd5e1; font-size: 14px; margin: 0; }
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mode-btn { padding: 10px 12px; font-size: 13px; text-align: left; }
+  .mode-btn.active { outline: 2px solid var(--accent); background: rgba(56,189,248,0.35); }
+  .stats-row { display: flex; justify-content: space-between; font-size: 13px; color: #cbd5e1; border-top: 1px solid var(--line); padding-top: 10px; }
+
+  /* HUD */
+  #hud {
+    position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none;
+    padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .hud-box { padding: 10px 14px; font-size: 13px; pointer-events: auto; }
+  .bar { width: 150px; height: 8px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; border-radius: 99px; transition: width .15s; }
+  #promptBanner {
+    position: fixed; left: 50%; top: 18%; transform: translateX(-50%);
+    padding: 8px 16px; font-weight: 700; font-size: 14px; display: none; z-index: 12;
+  }
+
+  /* Touch-Steuerung (iPad & Mobile) */
+  #touchControls { position: fixed; inset: 0; pointer-events: none; z-index: 11; display: none; }
+  #joyBase {
+    position: fixed; left: max(22px, env(safe-area-inset-left)); bottom: max(24px, env(safe-area-inset-bottom));
+    width: 132px; height: 132px; border-radius: 50%; background: rgba(255,255,255,0.12);
+    border: 2px solid rgba(255,255,255,0.28); pointer-events: auto; touch-action: none;
+  }
+  #joyStick {
+    position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px;
+    border-radius: 50%; background: rgba(56,189,248,0.75); border: 2px solid #fff;
+  }
+  .action-pad {
+    position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: repeat(2, 76px); gap: 10px; pointer-events: auto;
+  }
+  .tbtn {
+    height: 62px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(15,23,42,0.78); color: #fff; font-weight: 800; font-size: 12px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    touch-action: none; cursor: pointer;
+  }
+  .tbtn:active { background: rgba(56,189,248,0.65); transform: scale(0.95); }
+
+  /* Modals */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.62); display: none;
+    align-items: center; justify-content: center; z-index: 30; padding: 16px;
+  }
+  .modal { width: min(500px, 94vw); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .modal.angry-shake {
+    border-color: rgba(244, 63, 94, 0.8);
+    animation: dialogJitter 0.11s infinite alternate;
+  }
+  @keyframes dialogJitter {
+    0%   { transform: translate(-2px, 1px) rotate(-0.4deg); }
+    100% { transform: translate(2px, -1px) rotate(0.4deg); }
+  }
+  .choice-list { display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    position: fixed; right: 16px; bottom: 16px; padding: 10px 14px; font-size: 13px;
+    font-weight: 700; display: none; z-index: 40;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+
+<!-- Hauptmenü -->
+<div id="menuOverlay">
+  <div class="menu-card glass">
+    <h1 class="menu-title">HOLZMANN<br><span style="color:var(--accent)">Schrecken des Klassenzimmers</span></h1>
+    <p class="menu-sub">3D Deluxe Edition • mit Schulhof, Dialogsystem & iPad-Steuerung</p>
+    <div class="mode-grid" id="modeGrid">
+      <button class="btn mode-btn active" data-mode="schultag">📚 Schultag<br><small>HA & Bosskampf</small></button>
+      <button class="btn mode-btn" data-mode="nachsitzen">⏱️ Nachsitzen<br><small>Strafarbeit</small></button>
+      <button class="btn mode-btn" data-mode="flucht">🚪 Flucht<br><small>3 Schlüsselkarten</small></button>
+      <button class="btn mode-btn" data-mode="pause">🌳 Chaos-Pause<br><small>Schulhof-Map</small></button>
+    </div>
+    <button class="btn btn-ok" id="startBtn">▶ Spiel starten</button>
+    <div class="stats-row">
+      <span id="statCoins">💰 0 Coins</span>
+      <span id="statXp">⭐ 0 XP</span>
+      <span id="statBest">🏆 Best: 0</span>
+    </div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hud-top">
+    <div class="hud-box glass">
+      <div id="hudMode"><b>Schultag</b> • Ziel: <span id="hudGoal">0/3 HA</span></div>
+      <div>HP <div class="bar"><div id="hpBar" style="width:100%;background:var(--ok)"></div></div></div>
+      <div>Wut <div class="bar"><div id="rageBar" style="width:0%;background:var(--danger)"></div></div></div>
+    </div>
+    <div class="hud-box glass" style="display:flex;gap:8px;align-items:center;">
+      <span id="hudScore">0 Pkt</span>
+      <button class="btn" id="toggleTouchBtn" style="padding:6px 10px;font-size:12px;">📱 Touch</button>
+      <button class="btn btn-danger" id="backMenuBtn" style="padding:6px 10px;font-size:12px;">✖ Menü</button>
+    </div>
+  </div>
+</div>
+
+<div id="promptBanner" class="glass">[E] Mit Herrn Holzmann sprechen</div>
+
+<!-- Touch-Steuerung -->
+<div id="touchControls">
+  <div id="joyBase"><div id="joyStick"></div></div>
+  <div class="action-pad">
+    <button class="tbtn" id="tTalk">💬<br>SPRECHEN</button>
+    <button class="tbtn" id="tAct">📝<br>AKTION</button>
+    <button class="tbtn" id="tSprint">🏃<br>SPRINT</button>
+    <button class="tbtn" id="tThrow">✈️<br>FLIEGER</button>
+  </div>
+</div>
+
+<!-- Dialog-Modal -->
+<div class="modal-bg" id="talkModal">
+  <div class="modal glass" id="talkCard">
+    <h3 id="talkTitle" style="margin:0;color:var(--accent)">Herr Holzmann</h3>
+    <p id="talkLine" style="margin:0;font-size:15px;"></p>
+    <div class="choice-list" id="talkChoices"></div>
+  </div>
+</div>
+
+<!-- Ende-Modal -->
+<div class="modal-bg" id="endModal">
+  <div class="modal glass" style="text-align:center;">
+    <h2 id="endTitle" style="margin:0;">Vorbei!</h2>
+    <p id="endDesc" style="margin:0;color:#cbd5e1;"></p>
+    <button class="btn btn-ok" id="restartBtn">Nochmal spielen</button>
+    <button class="btn" id="endMenuBtn">Zurück ins Menü</button>
+  </div>
+</div>
+
+<div class="toast glass" id="toast"></div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1020);
+scene.fog = new THREE.Fog(0x0b1020, 14, 38);
+
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 100);
+
+const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.85);
+scene.add(hemi);
+const dir = new THREE.DirectionalLight(0xffffff, 1.1);
+dir.position.set(8, 14, 6);
+dir.castShadow = true;
+scene.add(dir);
+
+let save = JSON.parse(localStorage.getItem('holzmann_save') || '{"coins":0,"xp":0,"best":0}');
+function updateStatsUI() {
+  document.getElementById('statCoins').textContent = `💰 ${save.coins} Coins`;
+  document.getElementById('statXp').textContent = `⭐ ${save.xp} XP`;
+  document.getElementById('statBest').textContent = `🏆 Best: ${save.best}`;
+}
+updateStatsUI();
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.style.display = 'none', 2600);
+}
+
+// --- MAP 1: Klassenzimmer ---
+const classGroup = new THREE.Group();
+scene.add(classGroup);
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 18), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 }));
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+classGroup.add(floor);
+
+const backWall = new THREE.Mesh(new THREE.BoxGeometry(24, 7, 0.4), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+backWall.position.set(0, 3.5, -9);
+classGroup.add(backWall);
+
+const board = new THREE.Mesh(new THREE.BoxGeometry(9, 3.2, 0.15), new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.9 }));
+board.position.set(0, 3.4, -8.72);
+classGroup.add(board);
+
+const deskMat = new THREE.MeshStandardMaterial({ color: 0x92400e });
+for (let r = -1; r <= 1; r++) {
+  for (let c = -1; c <= 1; c++) {
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.18, 1.3), deskMat);
+    desk.position.set(c * 4.8, 0.95, r * 3.8 + 1.2);
+    desk.castShadow = true;
+    classGroup.add(desk);
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.95, 0.15), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+    leg.position.set(c * 4.8, 0.47, r * 3.8 + 1.2);
+    classGroup.add(leg);
+  }
+}
+
+// --- MAP 2: Schulhof ---
+const yardGroup = new THREE.Group();
+yardGroup.visible = false;
+scene.add(yardGroup);
+
+const yardFloor = new THREE.Mesh(new THREE.PlaneGeometry(28, 22), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.95 }));
+yardFloor.rotation.x = -Math.PI / 2;
+yardFloor.receiveShadow = true;
+yardGroup.add(yardFloor);
+
+const midLine = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 16), new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
+midLine.rotation.x = -Math.PI / 2; midLine.position.y = 0.02;
+yardGroup.add(midLine);
+
+for (const [x, z] of [[-11, -8], [11, -8], [-11, 8], [11, 8]]) {
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 2.8, 8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+  trunk.position.set(x, 1.4, z);
+  yardGroup.add(trunk);
+  const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(1.8), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+  crown.position.set(x, 3.8, z);
+  yardGroup.add(crown);
+}
+
+const tt = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.15, 2.0), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+tt.position.set(0, 1.0, -3);
+yardGroup.add(tt);
+
+// --- Charakter-Factory ---
+function createChild(hairColor, style, shirtColor) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.0, 0.45), new THREE.MeshStandardMaterial({ color: shirtColor }));
+  body.position.y = 1.05; body.castShadow = true; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 16), new THREE.MeshStandardMaterial({ color: 0xf3cfb6 }));
+  head.position.y = 1.85; head.castShadow = true; g.add(head);
+
+  const hMat = new THREE.MeshStandardMaterial({ color: hairColor });
+  if (style === 'spiky') {
+    for (let i = -1; i <= 1; i++) {
+      const sp = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.35, 6), hMat);
+      sp.position.set(i * 0.18, 2.28, 0);
+      g.add(sp);
+    }
+  } else if (style === 'ponytail') {
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.4, 14, 12, 0, Math.PI*2, 0, Math.PI*0.6), hMat);
+    cap.position.y = 1.88; g.add(cap);
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.55, 8), hMat);
+    tail.position.set(0, 1.82, -0.45); tail.rotation.x = -0.8; g.add(tail);
+  } else {
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.4, 14, 12, 0, Math.PI*2, 0, Math.PI*0.58), hMat);
+    cap.position.y = 1.9; g.add(cap);
+  }
+  return g;
+}
+
+function createHolzmann() {
+  const g = new THREE.Group();
+  const legs = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.9, 0.5), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+  legs.position.y = 0.45; g.add(legs);
+  const sweater = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.25, 0.6), new THREE.MeshStandardMaterial({ color: 0x1e2a4a }));
+  sweater.position.y = 1.5; sweater.castShadow = true; g.add(sweater);
+  const collar = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.25, 0.64), new THREE.MeshStandardMaterial({ color: 0x93c5fd }));
+  collar.position.y = 2.04; g.add(collar);
+
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0, 2.55, 0);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.44, 18, 18), new THREE.MeshStandardMaterial({ color: 0xf1cbb0 }));
+  head.castShadow = true; headGroup.add(head);
+  const hair = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.28, 0.8), new THREE.MeshStandardMaterial({ color: 0x6b4423 }));
+  hair.position.set(0.04, 0.39, -0.02); hair.rotation.z = -0.08; headGroup.add(hair);
+
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+  const lEye = new THREE.Mesh(new THREE.SphereGeometry(0.055), eyeMat);
+  lEye.position.set(-0.15, 0.03, 0.4); headGroup.add(lEye);
+  const rEye = new THREE.Mesh(new THREE.SphereGeometry(0.055), eyeMat);
+  rEye.position.set(0.15, 0.03, 0.4); headGroup.add(rEye);
+
+  g.add(headGroup);
+  g.userData = { headGroup, lEye, rEye };
+  return g;
+}
+
+const player = createChild(0x3b2314, 'spiky', 0x38bdf8);
+player.position.set(0, 0, 5.5);
+scene.add(player);
+
+const holzmann = createHolzmann();
+holzmann.position.set(0, 0, -5.8);
+scene.add(holzmann);
+
+const npcs = [];
+[[-4.8, 1.2, 0xfacc15, 'ponytail', 0xf43f5e], [4.8, 1.2, 0x111827, 'fringe', 0x22c55e], [-4.8, -2.6, 0x92400e, 'fringe', 0xa855f7]].forEach(([x,z,hc,st,sc]) => {
+  const n = createChild(hc, st, sc);
+  n.position.set(x, 0, z);
+  scene.add(n);
+  npcs.push(n);
+});
+
+const items = [];
+const projectiles = [];
+function spawnItems(count, color) {
+  items.forEach(i => scene.remove(i));
+  items.length = 0;
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.38), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.4 }));
+    m.position.set((Math.random() - 0.5) * 14, 0.9, (Math.random() - 0.5) * 10);
+    scene.add(m);
+    items.push(m);
+  }
+}
+
+let mode = 'schultag';
+let state = 'menu';
+let hp = 100, rage = 0, score = 0, progress = 0, goal = 3;
+let talkCooldown = 0, fireTimer = 0, stunTimer = 0;
+
+const keys = {};
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'KeyE' && state === 'play') tryTalk();
+  if (e.code === 'KeyF' && state === 'play') throwPlane();
+});
+window.addEventListener('keyup', e => keys[e.code] = false);
+
+const touchActive = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+let showTouch = touchActive;
+let joyX = 0, joyY = 0, touchSprint = false;
+const joyBase = document.getElementById('joyBase');
+const joyStick = document.getElementById('joyStick');
+
+function updateTouchVisibility() {
+  document.getElementById('touchControls').style.display = (state === 'play' && showTouch) ? 'block' : 'none';
+}
+document.getElementById('toggleTouchBtn').onclick = () => { showTouch = !showTouch; updateTouchVisibility(); };
+
+let joyId = null;
+joyBase.addEventListener('touchstart', e => { joyId = e.changedTouches[0].identifier; });
+joyBase.addEventListener('touchmove', e => {
+  for (const t of e.changedTouches) {
+    if (t.identifier !== joyId) continue;
+    const r = joyBase.getBoundingClientRect();
+    const dx = t.clientX - (r.left + r.width/2);
+    const dy = t.clientY - (r.top + r.height/2);
+    const dist = Math.min(44, Math.hypot(dx, dy));
+    const ang = Math.atan2(dy, dx);
+    joyX = (Math.cos(ang) * dist) / 44;
+    joyY = (Math.sin(ang) * dist) / 44;
+    joyStick.style.transform = `translate(${joyX*44}px, ${joyY*44}px)`;
+  }
+});
+function endJoy() { joyId = null; joyX = 0; joyY = 0; joyStick.style.transform = ''; }
+joyBase.addEventListener('touchend', endJoy);
+joyBase.addEventListener('touchcancel', endJoy);
+
+document.getElementById('tTalk').onclick = () => { if (state === 'play') tryTalk(); };
+document.getElementById('tThrow').onclick = () => { if (state === 'play') throwPlane(); };
+document.getElementById('tAct').onclick = () => { if (state === 'play') { progress = Math.min(goal, progress + (mode==='nachsitzen'?1:0)); updateHUD(); } };
+const tSprint = document.getElementById('tSprint');
+tSprint.addEventListener('touchstart', () => touchSprint = true);
+tSprint.addEventListener('touchend', () => touchSprint = false);
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.mode;
+  };
+});
+document.getElementById('startBtn').onclick = startGame;
+document.getElementById('restartBtn').onclick = startGame;
+document.getElementById('backMenuBtn').onclick = toMenu;
+document.getElementById('endMenuBtn').onclick = toMenu;
+
+function toMenu() {
+  state = 'menu';
+  document.getElementById('menuOverlay').style.display = 'flex';
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('endModal').style.display = 'none';
+  document.getElementById('talkModal').style.display = 'none';
+  updateTouchVisibility();
+}
+
+function startGame() {
+  state = 'play';
+  hp = 100; rage = 10; score = 0; progress = 0; talkCooldown = 0; stunTimer = 0;
+  player.position.set(0, 0, 5.5);
+  holzmann.position.set(0, 0, -5.5);
+  projectiles.forEach(p => scene.remove(p)); projectiles.length = 0;
+
+  const isYard = mode === 'pause';
+  classGroup.visible = !isYard;
+  yardGroup.visible = isYard;
+  scene.background = new THREE.Color(isYard ? 0x1e3a5f : 0x0b1020);
+  scene.fog.color.set(isYard ? 0x1e3a5f : 0x0b1020);
+
+  if (mode === 'schultag') { goal = 3; spawnItems(3, 0x38bdf8); }
+  else if (mode === 'nachsitzen') { goal = 5; spawnItems(5, 0xf59e0b); }
+  else if (mode === 'flucht') { goal = 3; spawnItems(3, 0x22c55e); }
+  else { goal = 4; spawnItems(4, 0xf43f5e); }
+
+  document.getElementById('menuOverlay').style.display = 'none';
+  document.getElementById('endModal').style.display = 'none';
+  document.getElementById('hud').style.display = 'block';
+  updateHUD();
+  updateTouchVisibility();
+}
+
+function updateHUD() {
+  const names = { schultag: 'Schultag', nachsitzen: 'Nachsitzen', flucht: 'Flucht', pause: 'Chaos-Pause' };
+  document.getElementById('hudMode').innerHTML = `<b>${names[mode]}</b> • Ziel: <span id="hudGoal">${progress}/${goal}</span>`;
+  document.getElementById('hpBar').style.width = `${Math.max(0, hp)}%`;
+  document.getElementById('rageBar').style.width = `${Math.min(100, rage)}%`;
+  document.getElementById('hudScore').textContent = `${score} Pkt`;
+}
+
+function throwPlane() {
+  const p = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.7, 3), new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
+  p.position.copy(player.position).add(new THREE.Vector3(0, 1.4, 0));
+  const dirVec = new THREE.Vector3().subVectors(holzmann.position, player.position).setY(0).normalize();
+  p.rotation.x = Math.PI / 2;
+  p.userData = { vel: dirVec.multiplyScalar(13), fromPlayer: true };
+  scene.add(p);
+  projectiles.push(p);
+}
+
+const DIALOGUES = [
+  {
+    q: 'Wo sind denn bitte deine Hausaufgaben?!',
+    options: [
+      { text: '„Ich hab sie im Rucksack – ganz echt!“', fx: () => { rage = Math.max(0, rage - 18); stunTimer = 2.5; score += 120; toast('😎 Abgelenkt! -18 Wut'); } },
+      { text: '„Mein Hund hat sie gegessen.“', fx: () => { rage += 25; hp -= 10; toast('😡 Holzmann glaubt dir kein Wort! +25 Wut'); } },
+      { text: '„Waren wir nicht bei Aufgabe 7?“', fx: () => { rage = Math.max(0, rage - 10); save.xp += 15; toast('🧠 Clever! +15 XP'); } }
+    ]
+  },
+  {
+    q: 'Du schaust schon wieder zum Fenster raus!',
+    options: [
+      { text: '„Ich habe gerade über die Lösung nachgedacht.“', fx: () => { rage = Math.max(0, rage - 15); stunTimer = 2; score += 100; toast('✨ Gerettet! +100 Pkt'); } },
+      { text: '„Da draußen fliegt ein Vogel!“', fx: () => { rage += 20; toast('🚨 Alarm! +20 Wut'); } }
+    ]
+  }
+];
+
+function tryTalk() {
+  if (talkCooldown > 0) return;
+  if (player.position.distanceTo(holzmann.position) > 4.2) return;
+  state = 'talk';
+  updateTouchVisibility();
+
+  // Blick auf den Spieler richten
+  holzmann.lookAt(player.position.x, holzmann.position.y, player.position.z);
+
+  const isAngry = rage >= 50;
+  const talkCard = document.getElementById('talkCard');
+  const talkTitle = document.getElementById('talkTitle');
+  talkCard.classList.toggle('angry-shake', isAngry);
+  talkTitle.textContent = isAngry ? 'Herr Holzmann (KOCHT VOR WUT!)' : 'Herr Holzmann';
+  talkTitle.style.color = isAngry ? 'var(--danger)' : 'var(--accent)';
+
+  const d = DIALOGUES[Math.floor(Math.random() * DIALOGUES.length)];
+  document.getElementById('talkLine').textContent = `„${d.q}“`;
+  const list = document.getElementById('talkChoices');
+  list.innerHTML = '';
+  d.options.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.textContent = opt.text;
+    b.onclick = () => {
+      opt.fx();
+      talkCooldown = 6;
+      talkCard.classList.remove('angry-shake');
+      document.getElementById('talkModal').style.display = 'none';
+      state = 'play';
+      updateHUD();
+      updateTouchVisibility();
+    };
+    list.appendChild(b);
+  });
+  document.getElementById('talkModal').style.display = 'flex';
+}
+
+function endGame(win) {
+  state = 'end';
+  save.coins += Math.floor(score / 10);
+  save.xp += win ? 100 : 25;
+  if (score > save.best) save.best = score;
+  localStorage.setItem('holzmann_save', JSON.stringify(save));
+  updateStatsUI();
+  document.getElementById('endTitle').textContent = win ? '🏆 Geschafft!' : '💥 Erwischt!';
+  document.getElementById('endDesc').textContent = win
+    ? `Du hast Herrn Holzmann überlebt! Punkte: ${score}`
+    : `Herr Holzmann hat dich ins Klassenbuch eingetragen. Punkte: ${score}`;
+  document.getElementById('endModal').style.display = 'flex';
+  updateTouchVisibility();
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+const clock = new THREE.Clock();
+const baseHolzmannPos = new THREE.Vector3();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  const t = clock.elapsedTime;
+
+  npcs.forEach((n, i) => n.position.y = Math.sin(t * 2.5 + i) * 0.05);
+
+  if (state === 'menu') {
+    camera.position.set(Math.sin(t * 0.35) * 4.5 + 1.5, 3.2, 2.2);
+    camera.lookAt(0, 2.0, -5.8);
+    holzmann.rotation.y = Math.sin(t * 0.7) * 0.35;
+  } else if (state === 'play') {
+    talkCooldown = Math.max(0, talkCooldown - dt);
+    stunTimer = Math.max(0, stunTimer - dt);
+
+    let mx = joyX, mz = joyY;
+    if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
+    if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
+    if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+    if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+    const speed = (keys['ShiftLeft'] || touchSprint) ? 8.2 : 5.4;
+    if (mx || mz) {
+      const len = Math.hypot(mx, mz) || 1;
+      player.position.x = THREE.MathUtils.clamp(player.position.x + (mx / len) * speed * dt, -10.5, 10.5);
+      player.position.z = THREE.MathUtils.clamp(player.position.z + (mz / len) * speed * dt, -7.8, 7.8);
+      player.rotation.y = Math.atan2(mx, mz);
+    }
+
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      it.rotation.y += dt * 2.5;
+      if (player.position.distanceTo(it.position) < 1.3) {
+        scene.remove(it);
+        items.splice(i, 1);
+        progress++;
+        score += 150;
+        rage = Math.min(100, rage + 14);
+        updateHUD();
+        if (progress >= goal) return endGame(true);
+      }
+    }
+
+    const dist = holzmann.position.distanceTo(player.position);
+    if (stunTimer <= 0) {
+      const chase = new THREE.Vector3().subVectors(player.position, holzmann.position).setY(0).normalize();
+      const hSpeed = 1.9 + (rage / 100) * 2.8;
+      holzmann.position.addScaledVector(chase, hSpeed * dt);
+      holzmann.rotation.y = Math.atan2(chase.x, chase.z);
+
+      fireTimer -= dt;
+      if (fireTimer <= 0) {
+        fireTimer = Math.max(1.0, 2.8 - rage * 0.015);
+        const chalk = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.55), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        chalk.position.copy(holzmann.position).add(new THREE.Vector3(0, 1.8, 0));
+        chalk.userData = { vel: chase.clone().multiplyScalar(8.5 + rage * 0.04), fromPlayer: false };
+        scene.add(chalk);
+        projectiles.push(chalk);
+      }
+    }
+
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const p = projectiles[i];
+      p.position.addScaledVector(p.userData.vel, dt);
+      if (p.userData.fromPlayer && p.position.distanceTo(holzmann.position) < 1.3) {
+        stunTimer = 1.8; score += 80;
+        scene.remove(p); projectiles.splice(i, 1);
+        toast('✈️ Treffer! Holzmann kurz betäubt!');
+        updateHUD();
+        continue;
+      }
+      if (!p.userData.fromPlayer && p.position.distanceTo(player.position) < 1.0) {
+        hp -= 18;
+        scene.remove(p); projectiles.splice(i, 1);
+        updateHUD();
+        if (hp <= 0) return endGame(false);
+        continue;
+      }
+      if (Math.abs(p.position.x) > 16 || Math.abs(p.position.z) > 14) {
+        scene.remove(p); projectiles.splice(i, 1);
+      }
+    }
+
+    document.getElementById('promptBanner').style.display = (dist < 4.2 && talkCooldown <= 0) ? 'block' : 'none';
+    camera.position.lerp(new THREE.Vector3(player.position.x * 0.7, 6.2, player.position.z + 8.5), 0.1);
+    camera.lookAt(player.position.x, 1.3, player.position.z - 1.2);
+  }
+
+  // Wut-Zittern: im Gespräch ab 50 Wut deutlich stärker (Kopf + Körper + UI)
+  const isAngry = rage >= 50;
+  holzmann.userData.lEye.material.color.setHex(isAngry ? 0xff1e42 : 0x0f172a);
+  holzmann.userData.rEye.material.color.setHex(isAngry ? 0xff1e42 : 0x0f172a);
+
+  if (state === 'talk' && isAngry) {
+    const intensity = 0.04 + ((rage - 50) / 50) * 0.08;
+    holzmann.userData.headGroup.position.x = Math.sin(t * 58) * intensity;
+    holzmann.userData.headGroup.rotation.z = Math.cos(t * 64) * intensity * 1.4;
+    holzmann.rotation.z = Math.sin(t * 50) * intensity * 0.5;
+  } else {
+    holzmann.userData.headGroup.position.x = THREE.MathUtils.lerp(holzmann.userData.headGroup.position.x, 0, 0.25);
+    holzmann.userData.headGroup.rotation.z = THREE.MathUtils.lerp(holzmann.userData.headGroup.rotation.z, 0, 0.25);
+    holzmann.rotation.z = THREE.MathUtils.lerp(holzmann.rotation.z, 0, 0.25);
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
