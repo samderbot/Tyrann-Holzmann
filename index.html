@@ -154,6 +154,7 @@
       <span id="statXp">⭐ 0 XP</span>
       <span id="statBest">🏆 Best: 0</span>
     </div>
+    <div class="menu-sub" style="font-size:12px;line-height:1.6">⌨️ WASD/Pfeile: laufen • Leertaste: Angriff • F: Papierflieger • E: sprechen • Q: Waffe wechseln • Shift: Sprinten<br>🚓 Bei Polizei: H = Aufgeben (Hände hoch)</div>
   </div>
 </div>
 
@@ -566,6 +567,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyF' && state === 'play') throwPlane();
   if (e.code === 'Space' && state === 'play') { e.preventDefault(); punch(); }
   if (e.code === 'KeyQ' && state === 'play') nextWeapon();
+  if (e.code === 'KeyH' && state === 'play' && phase === 2) surrender();
   if (state === 'talk') document.querySelectorAll('#talkChoices button')[+e.key - 1]?.click();
 });
 window.addEventListener('keyup', e => keys[e.code] = false);
@@ -723,6 +725,8 @@ function tacticalGear(c, titan) {
   for (const l of c.userData.legs) { l.children[0].material.color.setHex(main); add(l, B(0.3, 0.2, 0.3), 0x111827, 0, -0.34, 0.02); }
   plane(c, 0.56, 0.14, label('POLIZEI', titan ? '#3f4426' : '#111827'), 0, 1.29, 0.3);
   if (titan) {
+    add(c, S(0.46), 0x111827, 0, 1.88, -0.05);
+    add(c, B(0.5, 0.14, 0.06), 0xbfe3f5, 0, 1.95, 0.38);
     const g = new THREE.Group(); g.position.set(0.05, 1.05, 0.46); g.rotation.z = 0.6; c.add(g);
     add(g, B(0.8, 0.15, 0.1), 0x111827, 0, 0, 0, true);
     add(g, B(0.12, 0.28, 0.08), 0xb08d3e, 0.05, -0.18, 0);
@@ -739,6 +743,11 @@ function wave() {
     Object.assign(c.userData, { hp: health, speed, stun: 0.25 + i * 0.18 }); cops.push(c);
   }
   sfx(swat === 2 ? 'boss' : 'siren'); toast(`${icon} ${unit} stürmt rein!`);
+  if (swat === 2 && classGroup.visible) {
+    door.rotation.x = -1.3; door.position.set(10, 0.5, -12.2);
+    burst(new THREE.Vector3(10, 1.5, -12.4), 0x9a3412);
+    toast('💥 Die Titan-Einheit bricht die Tür auf!');
+  }
 }
 function go(o, to, speed, dt, t) {
   const v = to.clone().sub(o.position).setY(0), d = v.length();
@@ -782,6 +791,7 @@ function aftermath(dt, t) {
       if (u.hp <= 0 || (u.stun -= dt) > 0) continue;
       const n = cops.indexOf(c) * 2;
       go(c, player.position.clone().add(new THREE.Vector3(Math.cos(n) * 0.7, 0, Math.sin(n) * 0.7)), u.speed, dt, t);
+      if (swat === 2) c.userData.arms[1].rotation.x = -1.4;
       if (invul <= 0 && flat(c.position, player.position) < 1.1) { arrest++; invul = 1.5; sfx('hurt'); toast(`🚓 Gepackt! ${arrest}/3`); }
     }
     if (arrest >= 3) return beginArrest();
@@ -906,6 +916,8 @@ function undress() {
   gear.forEach(m => m.parent.remove(m)); gear = []; if (world) { scene.remove(world); world = null; }
   player.rotation.set(0, 0, 0); player.position.y = 0;
   player.userData.arms.forEach(a => a.rotation.set(0, 0, 0));
+  door.rotation.set(0, 0, 0); door.position.set(10, 1.7, -12.7);
+  surrendering = false;
 }
 function playerArrest(dt, t) {
   phaseT += dt;
@@ -916,8 +928,16 @@ function playerArrest(dt, t) {
   camera.lookAt(player.position.x, 1, player.position.z - 1.5);
   updateHUD();
 }
+function surrender() {
+  phase = 3; phaseT = 0; arrestStage = 0; surrendering = true;
+  projectiles.forEach(p => scene.remove(p)); projectiles.length = 0;
+  cops.forEach((c, i) => { c.visible = i < 2; c.rotation.set(0, 0, 0); c.position.y = 0; });
+  player.userData.arms.forEach(a => { a.rotation.x = -2.8; a.rotation.z = 0; });
+  car ||= makeCar();
+  sfx('alert'); toast('✋ Hände hoch! Du gibst auf.');
+}
 function beginArrest() {
-  phase = 3; phaseT = 0; arrestStage = 0;
+  phase = 3; phaseT = 0; arrestStage = 0; surrendering = false;
   projectiles.forEach(p => scene.remove(p)); projectiles.length = 0;
   cops.forEach((c, i) => { c.visible = i < 2; c.rotation.set(0, 0, 0); c.position.y = 0; });
   player.rotation.x = -Math.PI / 2; player.position.y = 0.4;
@@ -925,7 +945,7 @@ function beginArrest() {
   car ||= makeCar();
   sfx('alert'); toast('🚓 Zum Boden!');
 }
-let car = null, won = false, winTimer, arrestStage = 0;
+let car = null, won = false, winTimer, arrestStage = 0, surrendering = false;
 function makeCar() {
   const g = new THREE.Group();
   add(g, B(5, 2.3, 2.4), 0xf8fafc, -0.6, 1.8, 0, true);
@@ -943,13 +963,18 @@ function escort(dt, t) {
   const p = player.position;
   if (arrestStage === 0) {
     cops.slice(0, 2).forEach((c, i) => go(c, new THREE.Vector3(p.x + (i ? 1 : -1), 0, p.z), 4, dt, t));
+    if (surrendering) player.userData.arms.forEach(a => a.rotation.x = -2.8);
     camera.position.lerp(new THREE.Vector3(p.x * 0.7, 5, p.z + 6), 0.08);
     keepCameraInside();
     camera.lookAt(p.x, 0.5, p.z);
-    if (phaseT > 1.5) {
-      arrestStage = 1; phaseT = 0; sfx('alert'); toast('🔒 Klick! Gefesselt.');
+    if (phaseT > (surrendering ? 1.2 : 1.5)) {
+      const gaveUp = surrendering;
+      surrendering = false;
+      if (gaveUp) { player.rotation.x = -Math.PI / 2; player.position.y = 0.4; player.userData.arms.forEach(a => { a.rotation.x = 0; a.rotation.z = 0; }); }
+      arrestStage = 1; phaseT = 0; sfx('alert');
       for (const x of [-0.2, 0.2]) cuffs.push(add(player, new THREE.TorusGeometry(0.14, 0.045, 8, 16), 0xe2e8f0, x, 1.04, -0.55, true));
       player.userData.arms[0].rotation.z = 0.5; player.userData.arms[1].rotation.z = -0.5;
+      toast(gaveUp ? '🔒 Gefesselt! Du wurdest verhaftet.' : '🔒 Klick! Gefesselt.');
     }
     return;
   }
@@ -1124,7 +1149,7 @@ function updateHUD() {
   document.getElementById('hudScore').textContent = `${score} Pkt`;
   document.getElementById('foeBar').style.width = `${Math.max(0, foe / foeMax * 100)}%`;
   document.getElementById('foeName').textContent = mode === 'boss' ? 'Boss' : 'Sam';
-  if (phase === 2) document.getElementById('hudMode').innerHTML = `<b>${UNITS[swat][0]}</b>: ${cops.filter(c => c.userData.hp > 0).length} übrig, Festnahme ${arrest}/3`;
+  if (phase === 2) document.getElementById('hudMode').innerHTML = `<b>${UNITS[swat][0]}</b>: ${cops.filter(c => c.userData.hp > 0).length} übrig, Festnahme ${arrest}/3 • H: Aufgeben`;
   if (phase === 4) document.getElementById('hudMode').innerHTML = '<b>K.O.!</b> 🚓 Polizei verhaftet dich';
 }
 
