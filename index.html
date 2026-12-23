@@ -224,8 +224,8 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0b1020);
-scene.fog = new THREE.Fog(0x0b1020, 14, 38);
+scene.background = new THREE.Color(0xdbeafe);
+scene.fog = new THREE.Fog(0xcbd5e1, 30, 75);
 
 const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 100);
 
@@ -296,7 +296,8 @@ plane(classGroup, 48, 44, tex(512, 512, g => {
     g.fillRect(k * 170 + (i % 3) * 57, i * 32, 167, 30);
   }
 }), 0, 0, 0, true);
-add(classGroup, B(48, 7, 0.4), 0xf2dfb8, 0, 3.5, -22);\nadd(classGroup, B(48, 7, 0.4), 0xe8cfa0, 0, 3.5, 22);
+add(classGroup, B(48, 7, 0.4), 0xf2dfb8, 0, 3.5, -22);
+add(classGroup, B(48, 7, 0.4), 0xe8cfa0, 0, 3.5, 22);
 for (const x of [-17, 17]) {
   add(classGroup, B(0.4, 5, 44), 0xe8cfa0, x, 2.5, 0);
   for (const z of [-8, -2.7, 2.7, 8]) {
@@ -642,9 +643,11 @@ let foe = 100, foeMax = 100, hitCd = 0, punchT = 0, phase = 0, phaseT = 0, arres
 const cops = [], extras = [];
 let area = 'klasse', owned = [], doorWait = 0;
 const exit = () => { const [x, z] = AREAS[mode === 'pause' ? 'hof' : area].doors[0]; return new THREE.Vector3(x, 0, z); };
-function helper(name, shirt, dx) {
+function helper(name, shirt, dx = 0) {
   const n = createChild(0x3b2314, '', shirt);
-  n.position.copy(exit()).x += dx;
+  n.position.copy(exit());
+  n.position.x += dx;
+  n.position.z += 2.8;
   nameTag(n, name); scene.add(n); extras.push(n); return n;
 }
 function damage(o, n) {
