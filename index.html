@@ -189,6 +189,7 @@
     <button class="tbtn" id="tWpn">🔁<br>WAFFE</button>
     <button class="tbtn" id="tHit">👊<br>SCHLAGEN</button>
     <button class="tbtn" id="tThrow">✈️<br>FLIEGER</button>
+    <button class="tbtn" id="tSurrender" style="display:none">✋<br>AUFGEBEN</button>
   </div>
 </div>
 
@@ -557,6 +558,36 @@ const npcs = [['Lena', -10.5, 3.7, 0x92400e, 'ponytail', 0xf43f5e], ['Theo', 10.
   const n = createChild(hair, style, shirt); n.position.set(x, 0, z); n.userData.tag = nameTag(n, name); n.userData.name = name; scene.add(n); return n;
 });
 const [lena, theo, mo] = npcs;
+
+const prisonGroup = new THREE.Group(); prisonGroup.visible = false; scene.add(prisonGroup);
+plane(prisonGroup, 20, 14, tex(400, 280, g => {
+  g.fillStyle = '#64748b'; g.fillRect(0, 0, 400, 280);
+  g.strokeStyle = '#475569'; g.lineWidth = 2;
+  for (let i = 0; i <= 400; i += 40) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 280); g.stroke(); }
+  for (let j = 0; j <= 280; j += 40) { g.beginPath(); g.moveTo(0, j); g.lineTo(400, j); g.stroke(); }
+}), 0, 0, 0, true);
+add(prisonGroup, B(20, 4, 0.4), 0x94a3b8, 0, 2, -7);
+add(prisonGroup, B(20, 4, 0.4), 0x94a3b8, 0, 2, 7);
+for (const x of [-10, 10]) add(prisonGroup, B(0.4, 4, 14), 0x94a3b8, x, 2, 0);
+for (let x = -9; x <= 9; x++) if (x < 6 || x > 8) add(prisonGroup, C(0.06, 3), 0x111827, x, 1.5, -2);
+const prisonCellDoor = new THREE.Group(); prisonCellDoor.position.set(7, 0, -2); prisonGroup.add(prisonCellDoor);
+for (const x of [-1, 0, 1]) add(prisonCellDoor, C(0.06, 3), 0x111827, x, 1.5, 0);
+add(prisonGroup, B(1.4, 0.5, 3.1), 0x64748b, -6, 0.25, -4.5, true);
+add(prisonGroup, B(1.3, 0.12, 3), 0xf8fafc, -6, 0.5, -4.5, true);
+const prisonKey = new THREE.Group(); prisonKey.position.set(7, 0.4, -4.5); prisonGroup.add(prisonKey);
+add(prisonKey, new THREE.TorusGeometry(0.15, 0.05, 6, 12), 0xfacc15, 0, 0, 0, true);
+add(prisonKey, B(0.05, 0.3, 0.05), 0xfacc15, 0, -0.25, 0);
+nameTag(prisonKey, 'Schlüssel').position.y = 1.2;
+add(prisonGroup, B(2, 3, 0.2), 0x9a3412, 0, 1.5, 6.8, true);
+plane(prisonGroup, 2, 0.5, label('AUSGANG', '#16a34a'), 0, 3.4, 6.75);
+const prisonGuardPts = [[[-6, 2], [6, 2], [-6, 5], [6, 5]], [[6, 5], [6, 2], [-6, 5], [-6, 2]]];
+const prisonGuards = prisonGuardPts.map((pts, i) => {
+  const n = createChild(0x111827, '', 0x1f2633);
+  n.position.set(pts[0][0], 0, pts[0][1]); nameTag(n, '🛡️ Wache'); prisonGroup.add(n);
+  return { g: n, wp: 1, pts };
+});
+let prisonKeyOwned = false, prisonDoorOpen = false;
+const prisonExit = new THREE.Vector3(0, 0, 6.2), prisonDoorPos = new THREE.Vector3(7, 0, -2);
 const cone = new THREE.Mesh(new THREE.CircleGeometry(8, 24, -Math.PI / 2 - 0.55, 1.1), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.3, depthWrite: false }));
 cone.rotation.x = -Math.PI / 2; cone.position.y = 0.06; cone.visible = false; holzmann.add(cone);
 
@@ -637,6 +668,7 @@ document.getElementById('tTalk').onpointerup = () => { if (state === 'play') try
 document.getElementById('tThrow').onpointerdown = () => { if (state === 'play') throwPlane(); };
 document.getElementById('tHit').onpointerdown = () => { if (state === 'play') punch(); };
 document.getElementById('tWpn').onpointerdown = () => { if (state === 'play') nextWeapon(); };
+document.getElementById('tSurrender').onpointerdown = () => { if (state === 'play' && phase === 2) surrender(); };
 const tSprint = document.getElementById('tSprint');
 tSprint.addEventListener('touchstart', () => touchSprint = true);
 tSprint.addEventListener('touchend', () => touchSprint = false);
@@ -655,7 +687,7 @@ document.getElementById('endMenuBtn').onclick = toMenu;
 
 function toMenu() {
   undress();
-  onlySam(false); classGroup.visible = true; yardGroup.visible = mensaGroup.visible = carry.visible = false;
+  onlySam(false); classGroup.visible = true; yardGroup.visible = mensaGroup.visible = carry.visible = false; prisonGroup.visible = false;
   holzmann.visible = true; holzmann.rotation.set(0, 0, 0); holzmann.position.set(0, 0, -5.8); extras.forEach(o => scene.remove(o)); hemi.color.setHex(0xe0f2fe);
   state = 'menu';
   document.getElementById('menuOverlay').style.display = 'flex';
@@ -815,6 +847,7 @@ function aftermath(dt, t) {
   const p = holzmann.position;
   if (phase === 3) return escort(dt, t);
   if (phase === 4) return playerArrest(dt, t);
+  if (phase === 5) return prisonUpdate(dt, t);
   let look = player.position;
   if (phase === 1) {
     phaseT += dt; look = p;
@@ -898,6 +931,27 @@ function setupMensa() {
   guests.forEach((c, i) => { order(c); c.wait += i * 5; });
   updateHUD();
   toast('🍽️ Hol Essen an der Theke und bring es den Gästen, die es wollen!');
+}
+function prisonUpdate(dt, t) {
+  const p = player.position;
+  if (!prisonKeyOwned && flat(p, prisonKey.position) < 1.2) {
+    prisonKeyOwned = true; prisonKey.visible = false; sfx('item'); toast('🔑 Schlüssel gefunden! Zellentür aufschließen.');
+  }
+  if (prisonKeyOwned && !prisonDoorOpen && flat(p, prisonDoorPos) < 1.5) {
+    prisonDoorOpen = true; prisonCellDoor.rotation.y = -1.4; sfx('item'); toast('🚪 Zellentür offen! Lauf zum Ausgang!');
+  }
+  if (!prisonDoorOpen && p.z > -2.4) p.z = -2.4;
+  for (const gd of prisonGuards) {
+    const [x, z] = gd.pts[gd.wp];
+    go(gd.g, new THREE.Vector3(x, 0, z), 2.2, dt, t);
+    if (flat(gd.g.position, { x, z }) < 0.4) gd.wp = (gd.wp + 1) % gd.pts.length;
+    if (flat(gd.g.position, p) < 1.1) return finish(false, '🚓 Erwischt!', 'Die Wachen haben dich wieder eingefangen.');
+  }
+  if (prisonDoorOpen && flat(p, prisonExit) < 1.2) { score += 1000; return finish(true, '🏆 Gefängnis ausgebrochen!', `Du bist entkommen! Punkte: ${score}`); }
+  camera.position.lerp(new THREE.Vector3(p.x * 0.7, 7.2, p.z + 8.5), 0.1);
+  camera.position.z = Math.min(camera.position.z, 5.8);
+  camera.lookAt(p.x, 1, p.z - 1.5);
+  updateHUD();
 }
 function mensaUpdate(dt, t) {
   banner.style.display = 'none';
@@ -1035,6 +1089,22 @@ function surrender() {
   arrestRoute = arrestRouteToYard(); arrestRouteIdx = 0;
   sfx('alert'); toast('✋ Du legst dich hin. Die Polizei verhaftet dich …');
 }
+function startPrison() {
+  phase = 5; phaseT = 0; state = 'play';
+  for (const k of [classGroup, yardGroup, mensaGroup, gymGroup, flurGroup]) k.visible = false;
+  prisonGroup.visible = true;
+  scene.background = new THREE.Color(0x94a3b8); scene.fog.color.set(0x94a3b8);
+  cops.forEach(c => c.visible = false); holzmann.visible = false; npcs.forEach(n => n.visible = false);
+  if (car) car.visible = false;
+  cuffs.forEach(c => c.parent.remove(c)); cuffs.length = 0;
+  player.rotation.set(0, 0, 0); player.position.set(0, 0, -4.5); player.scale.y = 1; player.visible = true;
+  player.userData.arms.forEach(a => a.rotation.set(0, 0, 0));
+  prisonKeyOwned = prisonDoorOpen = false;
+  prisonKey.visible = true; prisonCellDoor.rotation.y = 0;
+  prisonGuards.forEach(gd => { gd.g.position.set(gd.pts[0][0], 0, gd.pts[0][1]); gd.wp = 1; });
+  hp = 100; invul = 1.5;
+  sfx('siren'); toast('🏛️ Willkommen im Gefängnis! Finde den Schlüssel und brich aus!');
+}
 function beginArrest() {
   phase = 3; phaseT = 0; arrestStage = 0; surrendering = false;
   projectiles.forEach(p => scene.remove(p)); projectiles.length = 0;
@@ -1127,7 +1197,7 @@ function escort(dt, t) {
     if (phaseT > 1.2) { cops.forEach(c => c.visible = false); arrestStage = 4; phaseT = 0; sfx('siren'); }
   } else {
     car.position.z += dt * 8;
-    if (car.position.z > 20) return finish(false, '🚓 Verhaftet!', 'Das Polizeiauto ist mit dir weggefahren.');
+    if (car.position.z > 20) return startPrison();
   }
   camera.position.lerp(new THREE.Vector3(car.position.x - 6, 6, car.position.z - 10), 0.06);
   camera.lookAt(car.position.x, 1, car.position.z);
@@ -1223,7 +1293,7 @@ function setArea(to) {
 }
 function startGame() {
   document.getElementById('tWpn').style.display = mode === 'boss' || mode === 'schultag' ? '' : 'none';
-  undress(); area = 'klasse'; flurGroup.visible = gymGroup.visible = false; doorWait = 0; rename();
+  undress(); area = 'klasse'; flurGroup.visible = gymGroup.visible = false; prisonGroup.visible = false; doorWait = 0; rename();
   owned = mode === 'boss' ? [0, 1, 2, 3, 4] : []; wpn = mode === 'boss' ? 0 : -1;
   foe = foeMax = 100; phase = arrest = hitCd = punchT = 0; swat = 0;
   dmgBonus = speedBonus = 0; bossEnraged = bossPhase2 = false; extras.forEach(o => scene.remove(o)); extras.length = cops.length = 0; holzmann.visible = true; hemi.color.setHex(0xe0f2fe);
@@ -1270,10 +1340,12 @@ function updateHUD() {
   document.getElementById('foeName').textContent = mode === 'boss' ? 'Boss' : 'Sam';
   if (phase === 2) document.getElementById('hudMode').innerHTML = `<b>${UNITS[swat][0]}</b>: ${cops.filter(c => c.userData.hp > 0).length} übrig, Festnahme ${arrest}/3 • H: Aufgeben`;
   if (phase === 4) document.getElementById('hudMode').innerHTML = '<b>K.O.!</b> 🚓 Polizei verhaftet dich';
+  if (phase === 5) document.getElementById('hudMode').innerHTML = '🏛️ <b>Gefängnis</b>: Schlüssel finden & ausbrechen';
+  document.getElementById('tSurrender').style.display = state === 'play' && phase === 2 ? 'flex' : 'none';
 }
 
 function throwPlane(from = player) {
-  if (phase === 1 || phase === 3 || phase === 4 || mode === 'mensa') return;
+  if (phase === 1 || phase === 3 || phase === 4 || phase === 5 || mode === 'mensa') return;
   const aim = phase === 2 ? cops.filter(c => c.userData.hp > 0).sort((a, b) => flat(a.position, player.position) - flat(b.position, player.position))[0] : holzmann;
   if (!aim) return;
   if (from === player) { if (planeCd > 0) return; planeCd = boss ? 0.5 : 0.8; }
@@ -1442,7 +1514,8 @@ function update(dt, t) {
   const moving = Math.hypot(mx, mz) > 0.1;
   if (moving && phase !== 3 && phase !== 4) {
     let xLim = 15.5, zMin = mode === 'pause' ? -10.2 : -11.8, zMax = 11.8;
-    if (mode === 'schultag') { xLim = AREAS[area].xw || 15.5; zMin = AREAS[area].min; zMax = AREAS[area].max; }
+    if (phase === 5) { xLim = 8.5; zMin = -5.5; zMax = 5.5; }
+    else if (mode === 'schultag') { xLim = AREAS[area].xw || 15.5; zMin = AREAS[area].min; zMax = AREAS[area].max; }
     else if (mode === 'boss') { const b = BOSS_ARENAS[bossArena]; xLim = b.x; zMin = b.zMin; zMax = b.zMax; }
     const step = ((keys.ShiftLeft || touchSprint ? 8.2 : 5.4) + speedBonus) * dt / Math.hypot(mx, mz);
     player.position.x = THREE.MathUtils.clamp(player.position.x + mx * step, -xLim, xLim);
