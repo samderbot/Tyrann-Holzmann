@@ -1620,7 +1620,7 @@ function update(dt, t) {
   for (let i = items.length - 1; i >= 0; i--) {
     const it = items[i];
     it.rotation.y += dt * 2.5; it.position.y = 0.9 + Math.sin(t * 3 + i) * 0.15;
-    if (flat(player.position, it.position) > 1.2) continue;
+    if (!it.visible || flat(player.position, it.position) > 1.2) continue;
     scene.remove(it); items.splice(i, 1); burst(it.position, 0xfde047); sfx('item');
     if (mode === 'pause') { combo = Math.min(5, combo + 1); comboT = 3.5; score += 100 * combo; spawnItem(); }
     else if (mode === 'nachsitzen') { score += 100; spawnItem(); }
