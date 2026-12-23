@@ -561,17 +561,19 @@ const [lena, theo, mo] = npcs;
 
 const prisonGroup = new THREE.Group(); prisonGroup.visible = false; scene.add(prisonGroup);
 plane(prisonGroup, 20, 14, tex(400, 280, g => {
-  g.fillStyle = '#64748b'; g.fillRect(0, 0, 400, 280);
-  g.strokeStyle = '#475569'; g.lineWidth = 2;
+  g.fillStyle = '#334155'; g.fillRect(0, 0, 400, 280);
+  g.strokeStyle = '#1e293b'; g.lineWidth = 2;
   for (let i = 0; i <= 400; i += 40) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 280); g.stroke(); }
   for (let j = 0; j <= 280; j += 40) { g.beginPath(); g.moveTo(0, j); g.lineTo(400, j); g.stroke(); }
+  g.fillStyle = '#1e293b';
+  for (let i = 0; i < 20; i++) { g.beginPath(); g.arc(Math.random() * 400, Math.random() * 280, 8 + Math.random() * 20, 0, 7); g.fill(); }
 }), 0, 0, 0, true);
-add(prisonGroup, B(20, 4, 0.4), 0x94a3b8, 0, 2, -7);
-add(prisonGroup, B(20, 4, 0.4), 0x94a3b8, 0, 2, 7);
-for (const x of [-10, 10]) add(prisonGroup, B(0.4, 4, 14), 0x94a3b8, x, 2, 0);
-for (let x = -9; x <= 9; x++) if (x < 6 || x > 8) add(prisonGroup, C(0.06, 3), 0x111827, x, 1.5, -2);
+add(prisonGroup, B(20, 4, 0.4), 0x475569, 0, 2, -7);
+add(prisonGroup, B(20, 4, 0.4), 0x475569, 0, 2, 7);
+for (const x of [-10, 10]) add(prisonGroup, B(0.4, 4, 14), 0x475569, x, 2, 0);
+for (let x = -9; x <= 9; x++) if (x < 6 || x > 8) add(prisonGroup, C(0.06, 3), 0x3f3f46, x, 1.5, -2);
 const prisonCellDoor = new THREE.Group(); prisonCellDoor.position.set(7, 0, -2); prisonGroup.add(prisonCellDoor);
-for (const x of [-1, 0, 1]) add(prisonCellDoor, C(0.06, 3), 0x111827, x, 1.5, 0);
+for (const x of [-1, 0, 1]) add(prisonCellDoor, C(0.06, 3), 0x3f3f46, x, 1.5, 0);
 add(prisonGroup, B(1.4, 0.5, 3.1), 0x64748b, -6, 0.25, -4.5, true);
 add(prisonGroup, B(1.3, 0.12, 3), 0xf8fafc, -6, 0.5, -4.5, true);
 const prisonKey = new THREE.Group(); prisonKey.position.set(7, 0.4, -4.5); prisonGroup.add(prisonKey);
@@ -580,7 +582,10 @@ add(prisonKey, B(0.05, 0.3, 0.05), 0xfacc15, 0, -0.25, 0);
 nameTag(prisonKey, 'Schlüssel').position.y = 1.2;
 add(prisonGroup, B(2, 3, 0.2), 0x9a3412, 0, 1.5, 6.8, true);
 plane(prisonGroup, 2, 0.5, label('AUSGANG', '#16a34a'), 0, 3.4, 6.75);
-const prisonGuardPts = [[[-6, 2], [6, 2], [-6, 5], [6, 5]], [[6, 5], [6, 2], [-6, 5], [-6, 2]]];
+for (let i = 0; i < 12; i++) add(prisonGroup, B(0.3, 0.02, 0.4), 0xe2e8f0, (Math.random() - 0.5) * 16, 0.02, (Math.random() - 0.5) * 10);
+plane(prisonGroup, 3, 1, label('AUSBRUCH?', '#7f1d1d'), 0, 2.5, -6.75);
+add(prisonGroup, C(0.3, 0.5), 0x3f3f46, 8, 0.25, 4, true);
+const prisonGuardPts = [[[-6, 2], [6, 2], [-6, 5], [6, 5]], [[6, 5], [6, 2], [-6, 5], [-6, 2]], [[0, 3], [4, 4], [0, 5], [-4, 4]]];
 const prisonGuards = prisonGuardPts.map((pts, i) => {
   const n = createChild(0x111827, '', 0x1f2633);
   n.position.set(pts[0][0], 0, pts[0][1]); nameTag(n, '🛡️ Wache'); prisonGroup.add(n);
@@ -688,7 +693,7 @@ document.getElementById('endMenuBtn').onclick = toMenu;
 function toMenu() {
   undress();
   onlySam(false); classGroup.visible = true; yardGroup.visible = mensaGroup.visible = carry.visible = false; prisonGroup.visible = false;
-  holzmann.visible = true; holzmann.rotation.set(0, 0, 0); holzmann.position.set(0, 0, -5.8); extras.forEach(o => scene.remove(o)); hemi.color.setHex(0xe0f2fe);
+  holzmann.visible = true; holzmann.rotation.set(0, 0, 0); holzmann.position.set(0, 0, -5.8); extras.forEach(o => scene.remove(o)); hemi.color.setHex(0xe0f2fe); hemi.intensity = 1.6;
   state = 'menu';
   document.getElementById('menuOverlay').style.display = 'flex';
   document.getElementById('hud').style.display = 'none';
@@ -934,6 +939,7 @@ function setupMensa() {
 }
 function prisonUpdate(dt, t) {
   const p = player.position;
+  hemi.intensity = 0.45 + Math.random() * 0.25;
   if (!prisonKeyOwned && flat(p, prisonKey.position) < 1.2) {
     prisonKeyOwned = true; prisonKey.visible = false; sfx('item'); toast('🔑 Schlüssel gefunden! Zellentür aufschließen.');
   }
@@ -942,10 +948,11 @@ function prisonUpdate(dt, t) {
   }
   if (!prisonDoorOpen && p.z > -2.4) p.z = -2.4;
   for (const gd of prisonGuards) {
-    const [x, z] = gd.pts[gd.wp];
-    go(gd.g, new THREE.Vector3(x, 0, z), 2.2, dt, t);
-    if (flat(gd.g.position, { x, z }) < 0.4) gd.wp = (gd.wp + 1) % gd.pts.length;
-    if (flat(gd.g.position, p) < 1.1) return finish(false, '🚓 Erwischt!', 'Die Wachen haben dich wieder eingefangen.');
+    const chase = p.z > -2;
+    const [x, z] = chase ? [p.x, p.z] : gd.pts[gd.wp];
+    go(gd.g, new THREE.Vector3(x, 0, z), chase ? 2.8 : 2.2, dt, t);
+    if (!chase && flat(gd.g.position, { x, z }) < 0.4) gd.wp = (gd.wp + 1) % gd.pts.length;
+    if (flat(gd.g.position, p) < 1.2) return finish(false, '🚓 Erwischt!', 'Die Wachen haben dich wieder eingefangen.');
   }
   if (prisonDoorOpen && flat(p, prisonExit) < 1.2) { score += 1000; return finish(true, '🏆 Gefängnis ausgebrochen!', `Du bist entkommen! Punkte: ${score}`); }
   camera.position.lerp(new THREE.Vector3(p.x * 0.7, 7.2, p.z + 8.5), 0.1);
@@ -1085,7 +1092,7 @@ function surrender() {
   cops.forEach((c, i) => { c.visible = i < 2; c.rotation.set(0, 0, 0); c.position.y = 0; c.scale.setScalar(1); });
   player.rotation.x = -Math.PI / 2; player.position.y = 0.4; player.scale.y = 1;
   player.userData.arms.forEach(a => { a.rotation.x = 0; a.rotation.z = 0; });
-  car ||= makeCar(); car.visible = yardGroup.visible;
+  car ||= makeCar(); car.position.set(20, 0, -18); car.visible = yardGroup.visible;
   arrestRoute = arrestRouteToYard(); arrestRouteIdx = 0;
   sfx('alert'); toast('✋ Du legst dich hin. Die Polizei verhaftet dich …');
 }
@@ -1093,13 +1100,17 @@ function startPrison() {
   phase = 5; phaseT = 0; state = 'play';
   for (const k of [classGroup, yardGroup, mensaGroup, gymGroup, flurGroup]) k.visible = false;
   prisonGroup.visible = true;
-  scene.background = new THREE.Color(0x94a3b8); scene.fog.color.set(0x94a3b8);
+  scene.background = new THREE.Color(0x1e293b); scene.fog.color.set(0x1e293b);
+  hemi.intensity = 0.5;
   cops.forEach(c => c.visible = false); holzmann.visible = false; npcs.forEach(n => n.visible = false);
   if (car) car.visible = false;
   cuffs.forEach(c => c.parent.remove(c)); cuffs.length = 0;
   player.rotation.set(0, 0, 0); player.position.set(0, 0, -4.5); player.scale.y = 1; player.visible = true;
   player.userData.arms.forEach(a => a.rotation.set(0, 0, 0));
   prisonKeyOwned = prisonDoorOpen = false;
+  const spots = [[7, -4.5], [-7, -4.5], [0, -5.5]];
+  const spot = spots[Math.floor(Math.random() * spots.length)];
+  prisonKey.position.set(spot[0], 0.4, spot[1]);
   prisonKey.visible = true; prisonCellDoor.rotation.y = 0;
   prisonGuards.forEach(gd => { gd.g.position.set(gd.pts[0][0], 0, gd.pts[0][1]); gd.wp = 1; });
   hp = 100; invul = 1.5;
@@ -1112,8 +1123,8 @@ function beginArrest() {
   player.rotation.set(0, 0, 0); player.position.y = 0; player.scale.y = 0.55;
   player.userData.arms.forEach(a => { a.rotation.x = -2.8; a.rotation.z = 0; });
   arrestRoute = arrestRouteToYard(); arrestRouteIdx = 0;
-  car ||= makeCar(); car.visible = yardGroup.visible;
-  sfx('alert'); toast('🚓 Hin knien! Hände auf den Kopf!');
+  car ||= makeCar(); car.position.set(20, 0, -18); car.visible = yardGroup.visible;
+  sfx('alert'); toast('🚓 Die Polizei stürmt heran!');
 }
 let car = null, won = false, winTimer, arrestStage = 0, surrendering = false, arrestRoute = [], arrestRouteIdx = 0;
 function arrestRouteToYard() {
@@ -1145,13 +1156,18 @@ function makeCar() {
 function escort(dt, t) {
   phaseT += dt;
   const p = player.position;
+  if (arrestStage < 3 && car.position.z < -4) car.position.z = Math.min(-4, car.position.z + dt * 8);
   if (arrestStage === 0) {
-    cops.slice(0, 2).forEach((c, i) => go(c, new THREE.Vector3(p.x + (i ? 1 : -1), 0, p.z), 4, dt, t));
+    cops.slice(0, 2).forEach((c, i) => {
+      go(c, new THREE.Vector3(p.x + (i ? 1 : -1), 0, p.z), 6, dt, t);
+      if (swat >= 1) { c.userData.arms[0].rotation.x = -1.4; c.userData.arms[1].rotation.x = -1.4; }
+      if (flat(c.position, p) < 1.6) c.rotation.x = -0.5;
+    });
     if (surrendering) { player.rotation.x = -Math.PI / 2; player.position.y = 0.4; }
-    camera.position.lerp(new THREE.Vector3(p.x * 0.7, 5, p.z + 6), 0.08);
+    camera.position.lerp(new THREE.Vector3(p.x * 0.7 + (Math.random() - 0.5) * 0.3, 5, p.z + 6), 0.08);
     keepCameraInside();
     camera.lookAt(p.x, 0.5, p.z);
-    if (phaseT > (surrendering ? 1.2 : 1.5)) {
+    if (phaseT > (surrendering ? 1.5 : 2.5)) {
       const gaveUp = surrendering;
       surrendering = false;
       if (gaveUp) { player.rotation.x = -Math.PI / 2; player.position.y = 0.4; player.scale.y = 1; player.userData.arms.forEach(a => { a.rotation.x = 0; a.rotation.z = 0; }); }
@@ -1163,20 +1179,21 @@ function escort(dt, t) {
     return;
   }
   if (arrestStage === 1) {
-    camera.position.lerp(new THREE.Vector3(p.x * 0.7, 5, p.z + 6), 0.08);
+    cops.slice(0, 2).forEach(c => { if (swat >= 1) { c.userData.arms[0].rotation.x = -1.4; c.userData.arms[1].rotation.x = -1.4; } });
+    camera.position.lerp(new THREE.Vector3(p.x * 0.7 + (Math.random() - 0.5) * 0.3, 5, p.z + 6), 0.08);
     keepCameraInside();
     camera.lookAt(p.x, 0.5, p.z);
-    if (phaseT > 1.2) {
+    if (phaseT > 1.5) {
       arrestStage = 2; phaseT = 0;
       holzmann.visible = false;
-      player.rotation.set(0, 0, 0); player.position.y = 0; player.scale.y = 1;
-      toast('🚓 Ab zum Auto – den ganzen Weg!');
+      player.rotation.x = -Math.PI / 2; player.position.y = 0.5; player.scale.y = 1;
+      toast('🚓 Mit Gewalt ab zum Auto!');
     }
     return;
   }
   const stop = new THREE.Vector3(car.position.x - 2.2, 0, car.position.z);
   if (arrestStage === 2) {
-    player.userData.arms.forEach(a => a.rotation.x = -2.8);
+    player.userData.arms.forEach(a => { a.rotation.x = 0; a.rotation.z = 0; });
     const nextArea = arrestRoute[arrestRouteIdx + 1];
     let target = stop;
     if (nextArea) { const d = AREAS[area].doors.find(dd => dd[2] === nextArea); target = new THREE.Vector3(d[0], 0, d[1]); }
@@ -1296,7 +1313,8 @@ function startGame() {
   undress(); area = 'klasse'; flurGroup.visible = gymGroup.visible = false; prisonGroup.visible = false; doorWait = 0; rename();
   owned = mode === 'boss' ? [0, 1, 2, 3, 4] : []; wpn = mode === 'boss' ? 0 : -1;
   foe = foeMax = 100; phase = arrest = hitCd = punchT = 0; swat = 0;
-  dmgBonus = speedBonus = 0; bossEnraged = bossPhase2 = false; extras.forEach(o => scene.remove(o)); extras.length = cops.length = 0; holzmann.visible = true; hemi.color.setHex(0xe0f2fe);
+  dmgBonus = speedBonus = 0; bossEnraged = bossPhase2 = false;
+  hemi.intensity = 1.6; extras.forEach(o => scene.remove(o)); extras.length = cops.length = 0; holzmann.visible = true; hemi.color.setHex(0xe0f2fe);
   unlockAudio(); window.speechSynthesis?.cancel(); onlySam(false); sfx('gong');
   state = 'play';
   hp = 100; rage = 10; score = 0; progress = 0; goal = 3;
