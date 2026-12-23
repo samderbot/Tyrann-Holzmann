@@ -289,17 +289,17 @@ const label = (text, bg) => tex(512, 128, g => {
 
 // --- Klassenzimmer ---
 const classGroup = new THREE.Group(); scene.add(classGroup);
-plane(classGroup, 48, 44, tex(512, 512, g => {
+plane(classGroup, 26, 27, tex(512, 512, g => {
   g.fillStyle = '#7c4a1e'; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 16; i++) for (let k = -1; k < 4; k++) {
     g.fillStyle = `hsl(30,48%,${44 + ((i * 7 + k * 5 + 20) % 11)}%)`;
     g.fillRect(k * 170 + (i % 3) * 57, i * 32, 167, 30);
   }
-}), 0, 0, 0, true);
-add(classGroup, B(48, 7, 0.4), 0xf2dfb8, 0, 3.5, -22);
-add(classGroup, B(48, 7, 0.4), 0xe8cfa0, 0, 3.5, 22);
-for (const x of [-17, 17]) {
-  add(classGroup, B(0.4, 5, 44), 0xe8cfa0, x, 2.5, 0);
+}), 0, 0, 0.5, true);
+add(classGroup, B(26, 7, 0.4), 0xf2dfb8, 0, 3.5, -13);
+add(classGroup, B(26, 7, 0.4), 0xe8cfa0, 0, 3.5, 14);
+for (const x of [-13, 13]) {
+  add(classGroup, B(0.4, 5, 27), 0xe8cfa0, x, 2.5, 0.5);
   for (const z of [-8, -2.7, 2.7, 8]) {
     add(classGroup, B(0.5, 2.4, 2.8), 0xffffff, x, 2.8, z);
     add(classGroup, B(0.56, 2.1, 2.5), 0x7dd3fc, x, 2.8, z);
@@ -315,8 +315,8 @@ plane(classGroup, 9, 3.1, tex(900, 310, g => {
 add(classGroup, C(0.6, 0.15), 0xffffff, -7, 4.8, -12.7, true).rotation.x = Math.PI / 2;
 add(classGroup, B(0.07, 0.45, 0.05), 0x111827, -7, 4.98, -12.55);
 add(classGroup, B(0.32, 0.07, 0.05), 0x111827, -6.88, 4.8, -12.55);
-const door = add(classGroup, B(2, 3.4, 0.2), 0x9a3412, 13, 1.7, -12.7, true);
-plane(classGroup, 1.8, 0.45, label('AUSGANG', '#16a34a'), 13, 3.9, -12.75);
+const door = add(classGroup, B(2, 3.4, 0.2), 0x9a3412, 10, 1.7, -12.7, true);
+plane(classGroup, 1.8, 0.45, label('AUSGANG', '#16a34a'), 10, 3.9, -12.75);
 add(classGroup, B(3.2, 1.1, 1.1), 0x6b3a12, -6, 0.55, -10.6, true);
 add(classGroup, S(0.2), 0xdc2626, -5.2, 1.3, -10.5, true);
 add(classGroup, B(2.6, 2.2, 0.5), 0x78350f, 6.4, 1.1, -12.5, true);
@@ -334,10 +334,29 @@ for (const z of [-6.5, -2, 2.5]) for (const x of [-10.5, -3.5, 3.5, 10.5]) {
   add(classGroup, B(0.6, 0.08, 0.45), x > 0 ? 0xef4444 : 0x10b981, x - 0.4, 1.07, z);
   add(classGroup, B(0.7, 0.45, 0.06), 0x111827, x + 0.6, 1.26, z - 0.3, true);
 }
-for (const x of [-15.8, 15.8]) for (const z of [-11.8, 11]) {
+for (const x of [-11.8, 11.8]) for (const z of [-11.8, 11]) {
   add(classGroup, C(0.45, 0.8), 0xb45309, x, 0.4, z, true); add(classGroup, S(0.75), 0x16a34a, x, 1.4, z, true);
 }
 plane(classGroup, 4, 1, label('KLASSE 9b', '#0f766e'), 6.8, 4.8, -12.75);
+
+// Deko und Kram
+add(classGroup, B(4.5, 3.2, 0.7), 0x78350f, -8, 1.6, 13.4, true);
+for (let i = 0; i < 12; i++) add(classGroup, B(0.35, 0.55, 0.1), [0xef4444, 0x3b82f6, 0x22c55e, 0xeab308][i % 4], -9.8 + (i % 6) * 0.6, i < 6 ? 2.3 : 1.5, 13.0);
+plane(classGroup, 4, 1, label('KLASSE 9b – TOP!', '#0f766e'), 2, 4.6, 13.75).rotation.y = Math.PI;
+plane(classGroup, 7, 4.5, tex(280, 180, g => {
+  g.fillStyle = '#f43f5e'; g.fillRect(0, 0, 280, 180);
+  g.strokeStyle = '#fde047'; g.lineWidth = 10; g.strokeRect(14, 14, 252, 152);
+}), 0, 0.02, 7.5, true);
+add(classGroup, C(0.06, 0.4), 0x78350f, -7.2, 1.3, -10.6);
+add(classGroup, S(0.32), 0x2563eb, -7.2, 1.75, -10.6, true);
+add(classGroup, new THREE.TorusGeometry(0.36, 0.03, 6, 20), 0xfacc15, -7.2, 1.75, -10.6);
+add(classGroup, C(0.55, 0.1), 0xffffff, 0, 5.9, -12.7, true).rotation.x = Math.PI / 2;
+add(classGroup, B(0.05, 0.35, 0.03), 0x111827, 0, 6.05, -12.62);
+add(classGroup, B(0.25, 0.05, 0.03), 0x111827, 0.1, 5.9, -12.62);
+add(classGroup, B(0.9, 0.9, 0.55), 0x7c3aed, 11, 0.45, 8, true);
+add(classGroup, B(0.6, 0.4, 0.12), 0x4c1d95, 11, 0.35, 8.32);
+add(classGroup, C(0.35, 0.8), 0x475569, -11.5, 0.4, 9.5, true);
+add(classGroup, S(0.12), 0xffffff, -11.5, 0.85, 9.5);
 
 // --- Schulhof ---
 const yardGroup = new THREE.Group(); yardGroup.visible = false; scene.add(yardGroup);
@@ -400,10 +419,10 @@ for (const x of [-10, 10]) {
 }
 
 // Poster und Blumen
-['1+1=2', 'ABC', 'E = mc²', 'BIO'].forEach((t, i) => plane(classGroup, 1.8, 0.9, label(t, ['#db2777', '#2563eb', '#059669', '#d97706'][i]), [-14.5, -9.5, 7.5, 9.8][i], 2.6, -12.75));
+['1+1=2', 'ABC', 'E = mc²', 'BIO'].forEach((t, i) => plane(classGroup, 1.8, 0.9, label(t, ['#db2777', '#2563eb', '#059669', '#d97706'][i]), [-11, -8, 6.5, 10][i], 2.6, -12.75));
 for (let i = 0; i < 40; i++) add(yardGroup, S(0.18), [0xf43f5e, 0xfacc15, 0xffffff, 0xa855f7][i % 4], (i % 2 ? 1 : -1) * (13.5 + (i % 5) * 0.5), 0.15, -9 + i * 0.5);
 const AREAS = {
-  klasse: { g: classGroup, name: '🏫 Klasse 9b', min: -11.8, max: 11.8, doors: [[13, -11.8, 'flur']] },
+  klasse: { g: classGroup, name: '🏫 Klasse 9b', min: -11.8, max: 11.8, xw: 11.5, doors: [[10, -11.8, 'flur']] },
   flur: { g: flurGroup, name: '🚪 Flur', min: -3.8, max: 4.5, doors: [[-9, -3.8, 'klasse'], [0, -3.8, 'turnhalle'], [9, -3.8, 'hof']] },
   turnhalle: { g: gymGroup, name: '🏀 Turnhalle', min: -10, max: 10, doors: [[0, -10, 'flur']] },
   hof: { g: yardGroup, name: '🌳 Schulhof', min: -10.2, max: 11.8, doors: [[0, -10, 'flur']] }
@@ -516,7 +535,7 @@ function rename() {
 }
 function spawnItem() {
   const m = add(scene, ITEM[mode][0], ITEM[mode][1], 0, 0.9, 0, true);
-  do m.position.set((Math.random() - 0.5) * 28, 0.9, (Math.random() - 0.5) * 20);
+  do m.position.set((Math.random() - 0.5) * (mode === 'pause' ? 28 : 20), 0.9, (Math.random() - 0.5) * 20);
   while (Math.hypot(m.position.x - player.position.x, m.position.z - player.position.z) < 4);
   items.push(m);
 }
@@ -766,6 +785,7 @@ function aftermath(dt, t) {
     }
   }
   camera.position.lerp(new THREE.Vector3(look.x * 0.7, 7.2, look.z + 8.5), 0.08);
+  keepCameraInside();
   camera.lookAt(look.x, 1, look.z - 1.5);
   updateHUD();
 }
@@ -885,11 +905,12 @@ function playerArrest(dt, t) {
   for (const c of cops) if (c.userData.hp > 0) go(c, player.position, c.userData.speed, dt, t);
   if (phaseT > 2.2) return startArrest();
   camera.position.lerp(new THREE.Vector3(player.position.x * 0.7, 7.2, player.position.z + 8.5), 0.08);
+  keepCameraInside();
   camera.lookAt(player.position.x, 1, player.position.z - 1.5);
   updateHUD();
 }
 function startArrest() {
-  phase = 3; phaseT = 0;
+  phase = 3; phaseT = 0; arrestStage = 0;
   cops.forEach((c, i) => { c.visible = i < 2; c.rotation.set(0, 0, 0); c.position.y = 0; });
   for (const x of [-0.2, 0.2]) cuffs.push(add(player, new THREE.TorusGeometry(0.14, 0.045, 8, 16), 0xe2e8f0, x, 1.04, -0.55, true));
   player.userData.arms[0].rotation.z = 0.5; player.userData.arms[1].rotation.z = -0.5;
@@ -898,7 +919,7 @@ function startArrest() {
   scene.background = new THREE.Color(0x7dd3fc); scene.fog.color.set(0x7dd3fc);
   player.position.set(-4, 0, -5); car ||= makeCar(); car.visible = true; flurGroup.visible = gymGroup.visible = false;
 }
-let car = null, won = false, winTimer;
+let car = null, won = false, winTimer, arrestStage = 0;
 function makeCar() {
   const g = new THREE.Group();
   add(g, B(5, 2.3, 2.4), 0xf8fafc, -0.6, 1.8, 0, true);
@@ -913,16 +934,25 @@ function makeCar() {
 }
 function escort(dt, t) {
   phaseT += dt;
-  const p = player.position, door = new THREE.Vector3(5, 0, -6.2);
-  if (player.visible) {
-    go(player, door, 2.6, dt, t);
+  const p = player.position, stop = new THREE.Vector3(car.position.x - 0.6, 0, car.position.z + 2.2);
+  if (arrestStage === 0) {
+    go(player, stop, 2.6, dt, t);
     player.userData.arms.forEach(a => a.rotation.x = 0.9);
     cops.slice(0, 2).forEach((c, i) => { c.position.set(p.x, 0, p.z + (i ? 1 : -1)); c.rotation.y = player.rotation.y; walk(c, true, t); });
-    if (flat(p, door) < 0.4 || phaseT > 6) { player.visible = false; cops.forEach(c => c.visible = false); sfx('siren'); }
-  } else car.position.x += dt * 8;
+    camera.position.lerp(new THREE.Vector3(p.x * 0.7, 7.2, p.z + 8.5), 0.08);
+    camera.lookAt(p.x, 1, p.z - 1.5);
+    if (flat(p, stop) < 0.4 || phaseT > 8) { arrestStage = 1; phaseT = 0; player.visible = false; sfx('siren'); toast('🚗 Einsteigen bitte!'); }
+    return;
+  }
+  if (arrestStage === 1) {
+    cops.slice(0, 2).forEach((c, i) => go(c, new THREE.Vector3(stop.x + (i ? 1.2 : -1.2), 0, stop.z + 0.8), 3, dt, t));
+    if (phaseT > 1.2) { cops.forEach(c => c.visible = false); arrestStage = 2; phaseT = 0; sfx('siren'); }
+  } else {
+    car.position.x += dt * 8;
+    if (car.position.x > 22) return finish(false, '🚓 Verhaftet!', 'Das Polizeiauto ist mit dir weggefahren.');
+  }
   camera.position.lerp(new THREE.Vector3(car.position.x * 0.4, 5, 5), 0.06);
   camera.lookAt(car.position.x * 0.6, 1, -7);
-  if (car.position.x > 22) return finish(false, '🚓 Verhaftet!', 'Das Polizeiauto ist mit dir weggefahren.');
 }
 function celebrate(t) {
   const p = player.position;
@@ -991,7 +1021,7 @@ function useWeapon() {
   });
 }
 
-const pickups = [[0, -14, -2, 'klasse'], [1, -10, 6, 'hof'], [2, 10, 6, 'hof'], [3, 13, 1.5, 'flur'], [4, 9, 4, 'turnhalle']].map(([id, x, z, room]) => {
+const pickups = [[0, -11, 6, 'klasse'], [1, -10, 6, 'hof'], [2, 10, 6, 'hof'], [3, 13, 1.5, 'flur'], [4, 9, 4, 'turnhalle']].map(([id, x, z, room]) => {
   const m = new THREE.Group(); m.position.set(x, 0, z); scene.add(m); m.visible = false;
   add(m, [B(0.2, 1.3, 0.2), B(0.35, 0.5, 1), new THREE.CylinderGeometry(0.2, 0.45, 1, 12), new THREE.TorusGeometry(0.4, 0.12, 8, 16, Math.PI), S(0.45)][id], [0x60a5fa, 0x22c55e, 0xf472b6, 0xfacc15, 0x8b5cf6][id], 0, 1, 0, true);
   nameTag(m, WEAPONS[id]).position.y = 2.1;
@@ -1211,7 +1241,8 @@ const clock = new THREE.Clock();
 const banner = document.getElementById('promptBanner');
 const RED = new THREE.Color(0xef4444);
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-const WAYPOINTS = [[-14, -9], [14, -9], [14, 6], [-7, 6], [-7, -9], [-14, 9]];
+function keepCameraInside() { if (classGroup.visible) camera.position.z = Math.min(camera.position.z, 12.8); }
+const WAYPOINTS = [[-10.5, -9], [10.5, -9], [10.5, 6], [-7, 6], [-7, -9], [-10.5, 9]];
 function walk(f, moving, t) {
   const a = moving ? Math.sin(t * 12) * 0.7 : 0, { legs, arms } = f.userData;
   legs[0].rotation.x = arms[1].rotation.x = a;
@@ -1232,7 +1263,8 @@ function update(dt, t) {
   const moving = Math.hypot(mx, mz) > 0.1;
   if (moving && phase !== 3 && phase !== 4) {
     const step = (keys.ShiftLeft || touchSprint ? 8.2 : 5.4) * dt / Math.hypot(mx, mz);
-    player.position.x = THREE.MathUtils.clamp(player.position.x + mx * step, -15.5, 15.5);
+    const xLim = mode === 'schultag' && AREAS[area].xw ? AREAS[area].xw : 15.5;
+    player.position.x = THREE.MathUtils.clamp(player.position.x + mx * step, -xLim, xLim);
     player.position.z = THREE.MathUtils.clamp(player.position.z + mz * step, mode === 'schultag' ? AREAS[area].min : mode === 'pause' || mode === 'boss' ? -10.2 : -11.8, mode === 'schultag' ? AREAS[area].max : 11.8);
     player.rotation.y = Math.atan2(mx, mz);
   }
@@ -1274,7 +1306,7 @@ function update(dt, t) {
   }
   const open = mode === 'flucht' && progress >= 3;
   door.material.color.setHex(open ? 0x22c55e : 0x9a3412);
-  if (open && flat(player.position, { x: 13, z: -11.8 }) < 1.5) { score += 500; return endGame(true); }
+  if (open && flat(player.position, { x: 10, z: -11.8 }) < 1.5) { score += 500; return endGame(true); }
 
   let target = player.position, hSpeed = 1.6 + rage * 0.024, sees = true;
   if (mode === 'boss') hSpeed = 2 + Math.min(lvl, 200) * 0.01;
@@ -1331,6 +1363,7 @@ function update(dt, t) {
   banner.textContent = byLena ? `[E] ${lena.userData.name} um Ablenkung bitten` : '[E] Mit Sam sprechen';
   banner.style.display = byLena || byHim ? 'block' : 'none';
   camera.position.lerp(new THREE.Vector3(player.position.x * 0.7, 7.2, player.position.z + 8.5), 0.1);
+  keepCameraInside();
   camera.lookAt(player.position.x, 1.2, player.position.z - 1.5);
 }
 
@@ -1345,6 +1378,7 @@ function animate() {
   else if (state === 'talk') {
     const k = talkTarget === holzmann ? holzmann.scale.x : 1, p = talkTarget.position;
     camera.position.lerp(new THREE.Vector3(p.x, 1.9 * k, p.z + 3.4 * k), 1 - Math.pow(0.002, dt));
+    keepCameraInside();
     camera.lookAt(p.x, 1.5 * k, p.z);
     holzmann.userData.arms[1].rotation.x = rage >= 50 ? -1.2 + Math.sin(t * 9) * 0.25 : 0;
   }
