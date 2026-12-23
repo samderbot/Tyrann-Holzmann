@@ -114,12 +114,13 @@
     position: fixed; right: 16px; bottom: 16px; padding: 10px 14px; font-size: 13px;
     font-weight: 700; display: none; z-index: 40;
   }
-  .menu-card { background: #14532df2; border: 10px solid #9a6332; border-radius: 10px; font-family: "Chalkboard SE", "Comic Sans MS", cursive; }
-  .menu-card .btn { font-family: inherit; background: transparent; border: 2px dashed #ecfccb99; }
+  .menu-card { background: linear-gradient(135deg, #1e1b4bf2, #4c1d95f2); border: 6px solid #f472b6; border-radius: 18px; font-family: "Chalkboard SE", "Comic Sans MS", cursive; box-shadow: 0 0 30px #a855f799; }
+  .menu-card .btn { font-family: inherit; background: transparent; border: 2px dashed #67e8f9; color: #fff; }
+  .menu-card .btn:hover { background: #22d3ee33; }
   .menu-card .mode-btn.active { background: #fde04733; outline: 3px solid #fde047; }
-  .menu-card #startBtn { background: #fde047; color: #14532d; border-style: solid; }
-  .menu-title span { color: #fde047 !important; }
-  .menu-sub, .stats-row { color: #ecfccb; }
+  .menu-card #startBtn { background: linear-gradient(90deg, #fde047, #fb923c); color: #1e1b4b; border-style: solid; }
+  .menu-title span { color: #22d3ee !important; text-shadow: 0 0 12px #22d3ee; }
+  .menu-sub, .stats-row { color: #e9d5ff; }
   .toast { top: 28%; bottom: auto; right: auto; left: 50%; transform: translateX(-50%); width: max-content; max-width: 90vw; pointer-events: none; }
   #talkModal { align-items: flex-end; background: linear-gradient(transparent 55%, rgba(0,0,0,.55)); }
   #talkCard { width: min(780px, 100%); max-height: 52vh; overflow-y: auto; padding: 14px 18px; gap: 8px; }
@@ -127,7 +128,7 @@
   #talkChoices > * { flex: 1 1 200px; }
   #talkLine { min-height: 1.4em; }
   .menu-card { max-height: 96vh; overflow-y: auto; touch-action: pan-y; }
-  #menuOverlay { justify-content: flex-start !important; padding-left: 12px; background: linear-gradient(90deg, rgba(0,0,0,.7) 45%, transparent 75%) !important; backdrop-filter: none !important; }
+  #menuOverlay { justify-content: flex-start !important; padding-left: 12px; background: linear-gradient(90deg, rgba(30,27,75,.88) 45%, rgba(76,29,149,.25) 75%) !important; backdrop-filter: none !important; }
   #menuOverlay .menu-card { width: min(460px, 56vw) !important; }
 </style>
 </head>
@@ -736,7 +737,7 @@ const UP = new THREE.Vector3(0, 1, 0), planeGeo = new THREE.ConeGeometry(0.2, 0.
 
 let foe = 100, foeMax = 100, hitCd = 0, punchT = 0, phase = 0, phaseT = 0, arrest = 0, bed;
 const cops = [], extras = [];
-let area = 'klasse', owned = [], doorWait = 0;
+let area = 'klasse', owned = [], doorWait = 0, nearDoor = null;
 const exit = () => { const [x, z] = AREAS[mode === 'pause' ? 'hof' : area].doors[0]; return new THREE.Vector3(x, 0, z); };
 function helper(name, shirt, dx = 0) {
   const n = createChild(0x3b2314, '', shirt);
@@ -1186,14 +1187,14 @@ function escort(dt, t) {
     if (phaseT > 1.5) {
       arrestStage = 2; phaseT = 0;
       holzmann.visible = false;
-      player.rotation.x = -Math.PI / 2; player.position.y = 0.5; player.scale.y = 1;
+      player.rotation.set(0, 0, 0); player.position.y = 0; player.scale.y = 1;
       toast('🚓 Mit Gewalt ab zum Auto!');
     }
     return;
   }
   const stop = new THREE.Vector3(car.position.x - 2.2, 0, car.position.z);
   if (arrestStage === 2) {
-    player.userData.arms.forEach(a => { a.rotation.x = 0; a.rotation.z = 0; });
+    player.userData.arms.forEach(a => { a.rotation.x = -2.8; a.rotation.z = 0; });
     const nextArea = arrestRoute[arrestRouteIdx + 1];
     let target = stop;
     if (nextArea) { const d = AREAS[area].doors.find(dd => dd[2] === nextArea); target = new THREE.Vector3(d[0], 0, d[1]); }
@@ -1299,7 +1300,7 @@ function showRoom() {
   pickups.forEach(p => p.m.visible = school && p.room === area && !owned.includes(p.id));
 }
 function setArea(to) {
-  const from = area; area = to; doorWait = 1;
+  const from = area; area = to; doorWait = 0.3;
   for (const k in AREAS) AREAS[k].g.visible = k === to;
   const sky = to === 'hof' ? 0x7dd3fc : 0xdbeafe;
   scene.background = new THREE.Color(sky); scene.fog.color.set(sky);
@@ -1310,7 +1311,7 @@ function setArea(to) {
 }
 function startGame() {
   document.getElementById('tWpn').style.display = mode === 'boss' || mode === 'schultag' ? '' : 'none';
-  undress(); area = 'klasse'; flurGroup.visible = gymGroup.visible = false; prisonGroup.visible = false; doorWait = 0; rename();
+  undress(); area = 'klasse'; flurGroup.visible = gymGroup.visible = false; prisonGroup.visible = false; doorWait = 0; nearDoor = null; rename();
   owned = mode === 'boss' ? [0, 1, 2, 3, 4] : []; wpn = mode === 'boss' ? 0 : -1;
   foe = foeMax = 100; phase = arrest = hitCd = punchT = 0; swat = 0;
   dmgBonus = speedBonus = 0; bossEnraged = bossPhase2 = false;
@@ -1439,6 +1440,7 @@ function choice(text, action) {
 function tryTalk() {
   if (phase === 2) return policeTalk();
   if (phase || mode === 'mensa' || mode === 'boss') return;
+  if (nearDoor) { const d = nearDoor; nearDoor = null; return setArea(d[2]); }
   talkTarget = holzmann;
   if (area === 'klasse' && lenaCd <= 0 && player.position.distanceTo(lena.position) < 2) {
     lenaCd = 15; stunTimer = 4; alertT = 0; sfx('lena');
@@ -1552,8 +1554,7 @@ function update(dt, t) {
       sfx('item'); toast(`🎁 ${WEAPONS[wpn]} erhalten! Angreifen mit AKTION`);
     }
     doorWait -= dt;
-    const d = !phase && doorWait <= 0 && AREAS[area].doors.find(([x, z]) => flat(player.position, { x, z }) < 1.3);
-    if (d) return setArea(d[2]);
+    nearDoor = !phase && doorWait <= 0 ? (AREAS[area].doors.find(([x, z]) => flat(player.position, { x, z }) < 1.5) || null) : null;
   }
   if (phase) return aftermath(dt, t);
   if (mode === 'mensa') return mensaUpdate(dt, t);
@@ -1637,8 +1638,11 @@ function update(dt, t) {
 
   const byLena = mode !== 'boss' && area === 'klasse' && lenaCd <= 0 && flat(player.position, lena.position) < 2;
   const byHim = mode !== 'boss' && talkCooldown <= 0 && flat(player.position, holzmann.position) < 4.2;
-  banner.textContent = byLena ? `[E] ${lena.userData.name} um Ablenkung bitten` : '[E] Mit Sam sprechen';
-  banner.style.display = byLena || byHim ? 'block' : 'none';
+  if (nearDoor) { banner.textContent = '🚪 [E] Durch die Tür – oder 💬 antippen'; banner.style.display = 'block'; }
+  else {
+    banner.textContent = byLena ? `[E] ${lena.userData.name} um Ablenkung bitten` : '[E] Mit Sam sprechen';
+    banner.style.display = byLena || byHim ? 'block' : 'none';
+  }
   camera.position.lerp(new THREE.Vector3(player.position.x * 0.7, 7.2, player.position.z + 8.5), 0.1);
   keepCameraInside();
   camera.lookAt(player.position.x, 1.2, player.position.z - 1.5);
