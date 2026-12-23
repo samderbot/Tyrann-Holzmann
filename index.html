@@ -678,6 +678,13 @@ function knockOut() {
   bed = add(scene, B(1.3, 0.12, 3.6), 0xf8fafc, 0, -5, 0, true); extras.push(bed);
   sfx('siren'); toast('💫 K.O.! Die Sanitäter kommen …');
 }
+function playerKnockOut() {
+  if (mode === 'mensa' || mode === 'boss') return endGame(false);
+  phase = 4; phaseT = 0; arrest = 0;
+  projectiles.forEach(p => scene.remove(p)); projectiles.length = 0;
+  wave();
+  toast('🚓 K.O.! Die Polizei verhaftet dich …');
+}
 const UNITS = [['Polizei', '👮', 0x1e3a8a, 30, 2.8, 3], ['SWAT', '🛡️', 0x1f2633, 50, 3.1, 4], ['Titan-Einheit', '🤖', 0x5b6236, 90, 3.5, 4]];
 function tacticalGear(c, titan) {
   const main = titan ? 0x5b6236 : 0x1f2633, vest = titan ? 0x6f7044 : 0x111827, extra = titan ? 0xb08d3e : 0x374151;
@@ -722,6 +729,7 @@ function aftermath(dt, t) {
   banner.style.display = 'none';
   const p = holzmann.position;
   if (phase === 3) return escort(dt, t);
+  if (phase === 4) return playerArrest(dt, t);
   let look = player.position;
   if (phase === 1) {
     phaseT += dt; look = p;
@@ -871,6 +879,14 @@ function undress() {
   won = false; clearTimeout(winTimer); document.getElementById('endModal').style.visibility = '';
   gear.forEach(m => m.parent.remove(m)); gear = []; if (world) { scene.remove(world); world = null; }
   player.userData.arms.forEach(a => a.rotation.set(0, 0, 0));
+}
+function playerArrest(dt, t) {
+  phaseT += dt;
+  for (const c of cops) if (c.userData.hp > 0) go(c, player.position, c.userData.speed, dt, t);
+  if (phaseT > 2.2) return startArrest();
+  camera.position.lerp(new THREE.Vector3(player.position.x * 0.7, 7.2, player.position.z + 8.5), 0.08);
+  camera.lookAt(player.position.x, 1, player.position.z - 1.5);
+  updateHUD();
 }
 function startArrest() {
   phase = 3; phaseT = 0;
@@ -1044,10 +1060,11 @@ function updateHUD() {
   document.getElementById('foeBar').style.width = `${Math.max(0, foe / foeMax * 100)}%`;
   document.getElementById('foeName').textContent = mode === 'boss' ? 'Boss' : 'Sam';
   if (phase === 2) document.getElementById('hudMode').innerHTML = `<b>${UNITS[swat][0]}</b>: ${cops.filter(c => c.userData.hp > 0).length} übrig, Festnahme ${arrest}/3`;
+  if (phase === 4) document.getElementById('hudMode').innerHTML = '<b>K.O.!</b> 🚓 Polizei verhaftet dich';
 }
 
 function throwPlane(from = player) {
-  if (phase === 1 || phase === 3 || mode === 'mensa') return;
+  if (phase === 1 || phase === 3 || phase === 4 || mode === 'mensa') return;
   const aim = phase === 2 ? cops.filter(c => c.userData.hp > 0).sort((a, b) => flat(a.position, player.position) - flat(b.position, player.position))[0] : holzmann;
   if (!aim) return;
   if (from === player) { if (planeCd > 0) return; planeCd = boss ? 0.5 : 0.8; }
@@ -1213,7 +1230,7 @@ function update(dt, t) {
   if (keys.KeyA || keys.ArrowLeft) mx -= 1;
   if (keys.KeyD || keys.ArrowRight) mx += 1;
   const moving = Math.hypot(mx, mz) > 0.1;
-  if (moving && phase !== 3) {
+  if (moving && phase !== 3 && phase !== 4) {
     const step = (keys.ShiftLeft || touchSprint ? 8.2 : 5.4) * dt / Math.hypot(mx, mz);
     player.position.x = THREE.MathUtils.clamp(player.position.x + mx * step, -15.5, 15.5);
     player.position.z = THREE.MathUtils.clamp(player.position.z + mz * step, mode === 'schultag' ? AREAS[area].min : mode === 'pause' || mode === 'boss' ? -10.2 : -11.8, mode === 'schultag' ? AREAS[area].max : 11.8);
@@ -1306,7 +1323,7 @@ function update(dt, t) {
     } else if (!mine && invul <= 0 && flat(p.position, player.position) < 0.7) { gone = true; hurt(12, '💥 Kreide!'); }
     if (gone) { scene.remove(p); projectiles.splice(i, 1); }
   }
-  if (hp <= 0) return endGame(false);
+  if (hp <= 0) return playerKnockOut();
   updateHUD();
 
   const byLena = mode !== 'boss' && area === 'klasse' && lenaCd <= 0 && flat(player.position, lena.position) < 2;
