@@ -382,6 +382,12 @@ for (const x of [-8, 8]) {
 
 add(yardGroup, B(2, 3.2, 0.15), 0x9a3412, 0, 1.6, -10.95, true);
 plane(yardGroup, 4, 1, label('SCHULE', '#7c2d12'), 0, 5.3, -10.95);
+plane(yardGroup, 6, 40, tex(120, 800, g => {
+  g.fillStyle = '#475569'; g.fillRect(0, 0, 120, 800);
+  g.strokeStyle = '#fde047'; g.lineWidth = 6; g.setLineDash([30, 30]);
+  g.beginPath(); g.moveTo(60, 0); g.lineTo(60, 800); g.stroke();
+}), 20, 0.01, 0, true);
+plane(yardGroup, 3, 0.8, label('STRASSE', '#0f172a'), 20, 0.02, 12, true);
 
 const flurGroup = new THREE.Group(), gymGroup = new THREE.Group();
 flurGroup.visible = gymGroup.visible = false; scene.add(flurGroup, gymGroup);
@@ -778,7 +784,7 @@ function aftermath(dt, t) {
       go(c, player.position.clone().add(new THREE.Vector3(Math.cos(n) * 0.7, 0, Math.sin(n) * 0.7)), u.speed, dt, t);
       if (invul <= 0 && flat(c.position, player.position) < 1.1) { arrest++; invul = 1.5; sfx('hurt'); toast(`🚓 Gepackt! ${arrest}/3`); }
     }
-    if (arrest >= 3) return startArrest();
+    if (arrest >= 3) return beginArrest();
     if (cops.every(c => c.userData.hp <= 0)) {
       if (swat === 2) return finish(true, '🏆 Gewonnen!', 'Sogar die Titan-Einheit sieht Sternchen.');
       swat++; arrest = 0; wave();
@@ -898,26 +904,26 @@ function undress() {
   if (car) { scene.remove(car); car = null; }
   won = false; clearTimeout(winTimer); document.getElementById('endModal').style.visibility = '';
   gear.forEach(m => m.parent.remove(m)); gear = []; if (world) { scene.remove(world); world = null; }
+  player.rotation.set(0, 0, 0); player.position.y = 0;
   player.userData.arms.forEach(a => a.rotation.set(0, 0, 0));
 }
 function playerArrest(dt, t) {
   phaseT += dt;
   for (const c of cops) if (c.userData.hp > 0) go(c, player.position, c.userData.speed, dt, t);
-  if (phaseT > 2.2) return startArrest();
+  if (phaseT > 2.2) return beginArrest();
   camera.position.lerp(new THREE.Vector3(player.position.x * 0.7, 7.2, player.position.z + 8.5), 0.08);
   keepCameraInside();
   camera.lookAt(player.position.x, 1, player.position.z - 1.5);
   updateHUD();
 }
-function startArrest() {
+function beginArrest() {
   phase = 3; phaseT = 0; arrestStage = 0;
+  projectiles.forEach(p => scene.remove(p)); projectiles.length = 0;
   cops.forEach((c, i) => { c.visible = i < 2; c.rotation.set(0, 0, 0); c.position.y = 0; });
-  for (const x of [-0.2, 0.2]) cuffs.push(add(player, new THREE.TorusGeometry(0.14, 0.045, 8, 16), 0xe2e8f0, x, 1.04, -0.55, true));
-  player.userData.arms[0].rotation.z = 0.5; player.userData.arms[1].rotation.z = -0.5;
-  sfx('alert'); toast('🔒 Klick! Die Handschellen sind zu.');
-  classGroup.visible = mensaGroup.visible = false; yardGroup.visible = true; npcs.forEach(n => n.visible = false);
-  scene.background = new THREE.Color(0x7dd3fc); scene.fog.color.set(0x7dd3fc);
-  player.position.set(-4, 0, -5); car ||= makeCar(); car.visible = true; flurGroup.visible = gymGroup.visible = false;
+  player.rotation.x = -Math.PI / 2; player.position.y = 0.4;
+  player.userData.arms.forEach(a => { a.rotation.x = 0; a.rotation.z = 0; });
+  car ||= makeCar();
+  sfx('alert'); toast('🚓 Zum Boden!');
 }
 let car = null, won = false, winTimer, arrestStage = 0;
 function makeCar() {
@@ -930,29 +936,58 @@ function makeCar() {
   add(g, B(0.5, 0.3, 0.8), 0x2563eb, 0.6, 3.1, -0.5); add(g, B(0.5, 0.3, 0.8), 0xef4444, 0.6, 3.1, 0.5);
   for (const x of [-2.1, 2.2]) for (const z of [-1.25, 1.25]) add(g, C(0.6, 0.4), 0x111827, x, 0.6, z, true).rotation.x = Math.PI / 2;
   plane(g, 2.6, 0.65, label('POLIZEI', '#1d4ed8'), -0.6, 1.35, 1.23);
-  g.position.set(6, 0, -8); scene.add(g); return g;
+  g.position.set(20, 0, -4); g.rotation.y = -Math.PI / 2; scene.add(g); return g;
 }
 function escort(dt, t) {
   phaseT += dt;
-  const p = player.position, stop = new THREE.Vector3(car.position.x - 0.6, 0, car.position.z + 2.2);
+  const p = player.position;
   if (arrestStage === 0) {
-    go(player, stop, 2.6, dt, t);
+    cops.slice(0, 2).forEach((c, i) => go(c, new THREE.Vector3(p.x + (i ? 1 : -1), 0, p.z), 4, dt, t));
+    camera.position.lerp(new THREE.Vector3(p.x * 0.7, 5, p.z + 6), 0.08);
+    keepCameraInside();
+    camera.lookAt(p.x, 0.5, p.z);
+    if (phaseT > 1.5) {
+      arrestStage = 1; phaseT = 0; sfx('alert'); toast('🔒 Klick! Gefesselt.');
+      for (const x of [-0.2, 0.2]) cuffs.push(add(player, new THREE.TorusGeometry(0.14, 0.045, 8, 16), 0xe2e8f0, x, 1.04, -0.55, true));
+      player.userData.arms[0].rotation.z = 0.5; player.userData.arms[1].rotation.z = -0.5;
+    }
+    return;
+  }
+  if (arrestStage === 1) {
+    camera.position.lerp(new THREE.Vector3(p.x * 0.7, 5, p.z + 6), 0.08);
+    keepCameraInside();
+    camera.lookAt(p.x, 0.5, p.z);
+    if (phaseT > 1.2) {
+      arrestStage = 2; phaseT = 0;
+      classGroup.visible = mensaGroup.visible = false; yardGroup.visible = true; flurGroup.visible = gymGroup.visible = false;
+      npcs.forEach(n => n.visible = false); holzmann.visible = false;
+      scene.background = new THREE.Color(0x7dd3fc); scene.fog.color.set(0x7dd3fc);
+      player.rotation.x = 0; player.position.y = 0; player.position.set(0, 0, -9);
+      car.visible = true;
+      cops.slice(0, 2).forEach((c, i) => c.position.set(i ? 1 : -1, 0, -9));
+      toast('🚓 Ab zum Auto auf der Straße!');
+    }
+    return;
+  }
+  const stop = new THREE.Vector3(car.position.x - 2.2, 0, car.position.z);
+  if (arrestStage === 2) {
+    go(player, stop, 3.2, dt, t);
     player.userData.arms.forEach(a => a.rotation.x = 0.9);
     cops.slice(0, 2).forEach((c, i) => { c.position.set(p.x, 0, p.z + (i ? 1 : -1)); c.rotation.y = player.rotation.y; walk(c, true, t); });
     camera.position.lerp(new THREE.Vector3(p.x * 0.7, 7.2, p.z + 8.5), 0.08);
     camera.lookAt(p.x, 1, p.z - 1.5);
-    if (flat(p, stop) < 0.4 || phaseT > 8) { arrestStage = 1; phaseT = 0; player.visible = false; sfx('siren'); toast('🚗 Einsteigen bitte!'); }
+    if (flat(p, stop) < 0.4 || phaseT > 12) { arrestStage = 3; phaseT = 0; player.visible = false; sfx('siren'); toast('🚗 Einsteigen bitte!'); }
     return;
   }
-  if (arrestStage === 1) {
+  if (arrestStage === 3) {
     cops.slice(0, 2).forEach((c, i) => go(c, new THREE.Vector3(stop.x + (i ? 1.2 : -1.2), 0, stop.z + 0.8), 3, dt, t));
-    if (phaseT > 1.2) { cops.forEach(c => c.visible = false); arrestStage = 2; phaseT = 0; sfx('siren'); }
+    if (phaseT > 1.2) { cops.forEach(c => c.visible = false); arrestStage = 4; phaseT = 0; sfx('siren'); }
   } else {
-    car.position.x += dt * 8;
-    if (car.position.x > 22) return finish(false, '🚓 Verhaftet!', 'Das Polizeiauto ist mit dir weggefahren.');
+    car.position.z += dt * 8;
+    if (car.position.z > 20) return finish(false, '🚓 Verhaftet!', 'Das Polizeiauto ist mit dir weggefahren.');
   }
-  camera.position.lerp(new THREE.Vector3(car.position.x * 0.4, 5, 5), 0.06);
-  camera.lookAt(car.position.x * 0.6, 1, -7);
+  camera.position.lerp(new THREE.Vector3(car.position.x - 6, 6, car.position.z - 10), 0.06);
+  camera.lookAt(car.position.x, 1, car.position.z);
 }
 function celebrate(t) {
   const p = player.position;
