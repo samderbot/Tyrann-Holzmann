@@ -155,7 +155,7 @@
       <span id="statXp">⭐ 0 XP</span>
       <span id="statBest">🏆 Best: 0</span>
     </div>
-    <div class="menu-sub" style="font-size:12px;line-height:1.6"><b style="color:var(--accent)">⌨️ Steuerung</b><br>WASD/Pfeile: laufen • Leertaste: Angriff • F: Papierflieger • E: sprechen • Q: Waffe • Shift: Sprinten<br>🚓 Bei Polizei: H = Aufgeben (Hände hoch)</div>
+    <div class="menu-sub" style="font-size:12px;line-height:1.6"><b style="color:var(--accent)">⌨️ Steuerung</b><br>WASD/Pfeile: laufen • Leertaste: Angriff • F: Papierflieger • E: sprechen • Q: Waffe • Shift: Sprinten<br>🚓 Bei Polizei: H = hinlegen & aufgeben</div>
   </div>
 </div>
 
@@ -732,7 +732,17 @@ function knockOut() {
   phase = 1; phaseT = 0; foe = 0; score += 500; cone.visible = false;
   projectiles.forEach(p => scene.remove(p)); projectiles.length = 0;
   holzmann.rotation.set(-Math.PI / 2, 0, 0); holzmann.position.y = 0.4;
-  for (const dx of [0, -1.5]) add(helper(`✚ ${nextName()}`, 0xf97316, dx), B(0.32, 0.32, 0.05), 0xffffff, 0, 1.1, 0.24);
+  for (const dx of [0, -1.5]) {
+    const n = helper(`✚ ${nextName()}`, 0xf8fafc, dx);
+    n.userData.legs.forEach(l => l.children[0].material.color.setHex(0xe2e8f0));
+    add(n, B(0.34, 0.34, 0.06), 0xffffff, 0, 1.1, 0.24);
+    add(n, B(0.1, 0.26, 0.07), 0xdc2626, 0, 1.1, 0.27);
+    add(n, B(0.26, 0.1, 0.07), 0xdc2626, 0, 1.1, 0.27);
+    add(n, C(0.44, 0.18), 0xffffff, 0, 2.28, 0, true);
+    add(n, B(0.1, 0.06, 0.06), 0xdc2626, 0, 2.3, 0.42);
+    add(n, B(0.36, 0.3, 0.18), 0xf8fafc, 0.5, 0.9, 0, true);
+    add(n, B(0.1, 0.1, 0.19), 0xdc2626, 0.5, 0.9, 0);
+  }
   bed = add(scene, B(1.3, 0.12, 3.6), 0xf8fafc, 0, -5, 0, true); extras.push(bed);
   sfx('siren'); toast('💫 K.O.! Die Sanitäter kommen …');
 }
@@ -755,13 +765,14 @@ function tacticalGear(c, titan) {
   for (const x of [-0.5, 0.5]) add(c, B(0.3, 0.2, 0.46), main, x, 1.43, 0, true);
   for (const l of c.userData.legs) { l.children[0].material.color.setHex(main); add(l, B(0.3, 0.2, 0.3), 0x111827, 0, -0.34, 0.02); }
   plane(c, 0.56, 0.14, label('POLIZEI', titan ? '#3f4426' : '#111827'), 0, 1.29, 0.3);
+  const gun = new THREE.Group(); gun.position.set(0, -0.55, 0.05); c.userData.arms[1].add(gun);
+  add(gun, B(0.12, 0.75, 0.14), 0x111827, 0, -0.3, 0, true);
+  add(gun, B(0.08, 0.25, 0.08), 0x374151, 0, -0.75, 0);
+  add(gun, B(0.1, 0.2, 0.1), 0x111827, 0, -0.05, 0.12);
   if (titan) {
     add(c, S(0.46), 0x111827, 0, 1.88, -0.05);
     add(c, B(0.5, 0.14, 0.06), 0xbfe3f5, 0, 1.95, 0.38);
-    const g = new THREE.Group(); g.position.set(0.05, 1.05, 0.46); g.rotation.z = 0.6; c.add(g);
-    add(g, B(0.8, 0.15, 0.1), 0x111827, 0, 0, 0, true);
-    add(g, B(0.12, 0.28, 0.08), 0xb08d3e, 0.05, -0.18, 0);
-    add(g, B(0.3, 0.07, 0.07), 0x111827, 0.52, 0.02, 0);
+    add(gun, B(0.18, 0.95, 0.2), 0x0b0f19, 0, -0.35, 0, true);
   }
 }
 function wave() {
@@ -769,7 +780,14 @@ function wave() {
   const [unit, icon, shirt, health, speed, count] = UNITS[swat];
   for (let i = 0; i < count; i++) {
     const c = helper(`${icon} ${nextName()}`, shirt, (i - (count - 1) / 2) * 1.25);
-    if (swat === 0) { add(c, C(0.44, 0.24), 0x172554, 0, 2.3, 0, true); add(c.userData.arms[1], B(0.12, 0.9, 0.12), 0x111827, 0, -0.9, 0); }
+    if (swat === 0) {
+      add(c, C(0.44, 0.24), 0x172554, 0, 2.3, 0, true);
+      add(c, S(0.07), 0xfacc15, 0, 2.32, 0.42);
+      add(c, B(0.82, 0.66, 0.54), 0x1e3a8a, 0, 1.09, 0, true);
+      add(c, B(0.72, 0.12, 0.46), 0x111827, 0, 0.72, 0);
+      plane(c, 0.56, 0.14, label('POLIZEI', '#111827'), 0, 1.29, 0.3);
+      add(c.userData.arms[1], B(0.12, 0.9, 0.12), 0x111827, 0, -0.9, 0);
+    }
     else tacticalGear(c, swat === 2);
     Object.assign(c.userData, { hp: health, speed, stun: 0.25 + i * 0.18 }); cops.push(c);
     c.scale.setScalar(0.01); c.userData.spawnT = 0;
@@ -825,7 +843,7 @@ function aftermath(dt, t) {
       if (u.hp <= 0 || (u.stun -= dt) > 0) continue;
       const n = cops.indexOf(c) * 2;
       go(c, player.position.clone().add(new THREE.Vector3(Math.cos(n) * 0.7, 0, Math.sin(n) * 0.7)), u.speed, dt, t);
-      if (swat === 2) c.userData.arms[1].rotation.x = -1.4;
+      if (swat >= 1) { c.userData.arms[0].rotation.x = -1.4; c.userData.arms[1].rotation.x = -1.4; }
       if (invul <= 0 && flat(c.position, player.position) < 1.1) { arrest++; invul = 1.5; sfx('hurt'); toast(`🚓 Gepackt! ${arrest}/3`); }
     }
     if (arrest >= 3) return beginArrest();
@@ -1011,10 +1029,11 @@ function surrender() {
   phase = 3; phaseT = 0; arrestStage = 0; surrendering = true;
   projectiles.forEach(p => scene.remove(p)); projectiles.length = 0;
   cops.forEach((c, i) => { c.visible = i < 2; c.rotation.set(0, 0, 0); c.position.y = 0; c.scale.setScalar(1); });
-  player.userData.arms.forEach(a => { a.rotation.x = -2.8; a.rotation.z = 0; });
+  player.rotation.x = -Math.PI / 2; player.position.y = 0.4; player.scale.y = 1;
+  player.userData.arms.forEach(a => { a.rotation.x = 0; a.rotation.z = 0; });
   car ||= makeCar(); car.visible = yardGroup.visible;
   arrestRoute = arrestRouteToYard(); arrestRouteIdx = 0;
-  sfx('alert'); toast('✋ Hände hoch! Du gibst auf.');
+  sfx('alert'); toast('✋ Du legst dich hin. Die Polizei verhaftet dich …');
 }
 function beginArrest() {
   phase = 3; phaseT = 0; arrestStage = 0; surrendering = false;
@@ -1058,15 +1077,15 @@ function escort(dt, t) {
   const p = player.position;
   if (arrestStage === 0) {
     cops.slice(0, 2).forEach((c, i) => go(c, new THREE.Vector3(p.x + (i ? 1 : -1), 0, p.z), 4, dt, t));
-    if (surrendering) player.userData.arms.forEach(a => a.rotation.x = -2.8);
+    if (surrendering) { player.rotation.x = -Math.PI / 2; player.position.y = 0.4; }
     camera.position.lerp(new THREE.Vector3(p.x * 0.7, 5, p.z + 6), 0.08);
     keepCameraInside();
     camera.lookAt(p.x, 0.5, p.z);
     if (phaseT > (surrendering ? 1.2 : 1.5)) {
       const gaveUp = surrendering;
       surrendering = false;
-      player.rotation.set(0, 0, 0); player.position.y = 0; player.scale.y = 0.55;
-      player.userData.arms.forEach(a => { a.rotation.x = -2.8; a.rotation.z = 0; });
+      if (gaveUp) { player.rotation.x = -Math.PI / 2; player.position.y = 0.4; player.scale.y = 1; player.userData.arms.forEach(a => { a.rotation.x = 0; a.rotation.z = 0; }); }
+      else { player.rotation.set(0, 0, 0); player.position.y = 0; player.scale.y = 0.55; player.userData.arms.forEach(a => { a.rotation.x = -2.8; a.rotation.z = 0; }); }
       arrestStage = 1; phaseT = 0; sfx('alert');
       for (const x of [-0.2, 0.2]) cuffs.push(add(player, new THREE.TorusGeometry(0.14, 0.045, 8, 16), 0xe2e8f0, x, 1.04, -0.55, true));
       toast(gaveUp ? '🔒 Gefesselt! Du wurdest verhaftet.' : '🔒 Klick! Gefesselt.');
@@ -1080,7 +1099,7 @@ function escort(dt, t) {
     if (phaseT > 1.2) {
       arrestStage = 2; phaseT = 0;
       holzmann.visible = false;
-      player.scale.y = 1;
+      player.rotation.set(0, 0, 0); player.position.y = 0; player.scale.y = 1;
       toast('🚓 Ab zum Auto – den ganzen Weg!');
     }
     return;
