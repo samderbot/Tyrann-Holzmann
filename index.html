@@ -115,12 +115,44 @@
     font-weight: 700; display: none; z-index: 40;
   }
   .menu-card { background: linear-gradient(135deg, #1e1b4bf2, #4c1d95f2); border: 6px solid #f472b6; border-radius: 18px; font-family: "Chalkboard SE", "Comic Sans MS", cursive; box-shadow: 0 0 30px #a855f799; }
-  .menu-card .btn { font-family: inherit; background: transparent; border: 2px dashed #67e8f9; color: #fff; }
-  .menu-card .btn:hover { background: #22d3ee33; }
-  .menu-card .mode-btn.active { background: #fde04733; outline: 3px solid #fde047; }
-  .menu-card #startBtn { background: linear-gradient(90deg, #fde047, #fb923c); color: #1e1b4b; border-style: solid; }
+  .menu-card .btn { font-family: inherit; color: #fff; }
   .menu-title span { color: #22d3ee !important; text-shadow: 0 0 12px #22d3ee; }
   .menu-sub, .stats-row { color: #e9d5ff; }
+  .menu-section { font-weight: 800; color: #67e8f9; margin: 6px 0 0; font-size: 13px; }
+  #profileBar { display: flex; align-items: center; gap: 10px; background: #ffffff12; border: 1px solid #ffffff26; border-radius: 12px; padding: 8px 12px; }
+  #profileAvatar { font-size: 22px; }
+  #profileBar b { display: block; font-size: 14px; }
+  #profileBar small { color: #c4b5fd; font-size: 11px; }
+  #profileVersion { margin-left: auto; font-size: 11px; color: #a5b4fc; }
+  .menu-card .mode-grid { gap: 8px; }
+  .menu-card .mode-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 12px; border-radius: 14px; background: #ffffff12; border: 1px solid #ffffff26; transition: transform .15s, box-shadow .15s, background .15s; }
+  .menu-card .mode-btn:hover { transform: translateY(-3px); background: #22d3ee22; box-shadow: 0 6px 18px #0005; }
+  .menu-card .mode-btn.active { background: #22d3ee26; outline: 2px solid #22d3ee; box-shadow: 0 0 16px #22d3ee66; }
+  .mode-icon { font-size: 22px; }
+  .mode-name { font-weight: 800; font-size: 14px; }
+  .mode-btn small { opacity: .85; font-size: 11px; }
+  .hero-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .menu-card .hero-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px; min-width: 64px; border-radius: 14px; background: #ffffff12; border: 1px solid #ffffff26; transition: transform .15s, box-shadow .15s; }
+  .menu-card .hero-btn:hover { transform: translateY(-3px); background: #22d3ee22; }
+  .menu-card .hero-btn.selected { outline: 2px solid #fde047; box-shadow: 0 0 14px #fde04777; animation: heroPop .25s; }
+  .hero-avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #1e1b4b; background: var(--c, #38bdf8); box-shadow: inset 0 -3px 6px #0003; }
+  .hero-name { font-size: 11px; font-weight: 700; }
+  @keyframes heroPop { 0% { transform: scale(.85); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  .menu-card #startBtn { position: relative; overflow: hidden; background: linear-gradient(90deg, #fde047, #fb923c); color: #1e1b4b; border: none; font-size: 17px; padding: 14px 18px; transition: transform .15s, box-shadow .15s; }
+  .menu-card #startBtn:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 8px 24px #fde04755; }
+  .menu-card #startBtn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(120deg, transparent 30%, #ffffff66 50%, transparent 70%); transform: translateX(-100%); animation: btnShine 3s infinite; }
+  @keyframes btnShine { 0% { transform: translateX(-100%); } 60% { transform: translateX(100%); } 100% { transform: translateX(100%); } }
+  #bgOrbs { position: fixed; inset: 0; pointer-events: none; z-index: 19; overflow: hidden; }
+  #bgOrbs i { position: absolute; width: 180px; height: 180px; border-radius: 50%; filter: blur(60px); opacity: .35; animation: orbFloat 12s ease-in-out infinite alternate; }
+  #bgOrbs i:nth-child(1) { background: #22d3ee; top: 10%; left: 55%; }
+  #bgOrbs i:nth-child(2) { background: #f472b6; top: 55%; left: 75%; animation-delay: -4s; }
+  #bgOrbs i:nth-child(3) { background: #a855f7; top: 75%; left: 40%; animation-delay: -8s; }
+  @keyframes orbFloat { from { transform: translateY(-20px) scale(1); } to { transform: translateY(30px) scale(1.15); } }
+  @media (max-width: 768px) {
+    #menuOverlay { padding: 8px !important; justify-content: center !important; background: linear-gradient(180deg, rgba(30,27,75,.8), rgba(76,29,149,.4)) !important; }
+    #menuOverlay .menu-card { width: 100% !important; max-height: 100vh; padding: 16px; }
+    .menu-title { font-size: 24px; }
+  }
   .toast { top: 28%; bottom: auto; right: auto; left: 50%; transform: translateX(-50%); width: max-content; max-width: 90vw; pointer-events: none; }
   #talkModal { align-items: flex-end; background: linear-gradient(transparent 55%, rgba(0,0,0,.55)); }
   #talkCard { width: min(780px, 100%); max-height: 52vh; overflow-y: auto; padding: 14px 18px; gap: 8px; }
@@ -128,8 +160,8 @@
   #talkChoices > * { flex: 1 1 200px; }
   #talkLine { min-height: 1.4em; }
   .menu-card { max-height: 96vh; overflow-y: auto; touch-action: pan-y; }
-  #menuOverlay { justify-content: flex-start !important; padding-left: 12px; background: linear-gradient(90deg, rgba(30,27,75,.88) 45%, rgba(76,29,149,.25) 75%) !important; backdrop-filter: none !important; }
-  #menuOverlay .menu-card { width: min(460px, 56vw) !important; }
+  #menuOverlay { justify-content: flex-start !important; padding-left: 12px; background: linear-gradient(90deg, rgba(76,29,149,.55) 40%, rgba(76,29,149,.08) 75%) !important; backdrop-filter: none !important; }
+  #menuOverlay .menu-card { width: min(360px, 92vw) !important; }
 </style>
 </head>
 <body>
@@ -138,25 +170,32 @@
 
 <!-- Hauptmenü -->
 <div id="menuOverlay">
+  <div id="bgOrbs"><i></i><i></i><i></i></div>
   <div class="menu-card glass">
-    <h1 class="menu-title">SAM<br><span style="color:var(--accent)">Schrecken des Klassenzimmers</span></h1>
-    <p class="menu-sub">3D Deluxe Edition • mit Schulhof, Dialogsystem & iPad-Steuerung</p>
-    <p class="menu-sub" style="font-weight:800;color:var(--accent);margin:0">🎮 Spielmodus wählen</p>
-    <div class="mode-grid" id="modeGrid">
-      <button class="btn mode-btn active" data-mode="schultag">📚 Schultag<br><small>HA & Bosskampf</small></button>
-      <button class="btn mode-btn" data-mode="nachsitzen">⏱️ Nachsitzen<br><small>60 s überleben</small></button>
-      <button class="btn mode-btn" data-mode="flucht">🚪 Flucht<br><small>Schleichen & fliehen</small></button>
-      <button class="btn mode-btn" data-mode="pause">🌳 Chaos-Pause<br><small>Brezn-Combos</small></button>
-      <button class="btn mode-btn" data-mode="mensa">🍽️ Mensa-Stress<br><small>Neue Map</small></button>
-      <button class="btn mode-btn" data-mode="boss">👾 Boss-Turm<br><small>LV 1 bis ∞</small></button>
+    <div id="profileBar">
+      <span id="profileAvatar">🧑‍🎓</span>
+      <div><b id="profileName">Santi</b><small id="profileMode">Schultag</small></div>
+      <span id="profileVersion">v1.2.0</span>
     </div>
+    <h1 class="menu-title">SAM<br><span>Schrecken des Klassenzimmers</span></h1>
+    <p class="menu-sub">3D Deluxe Edition • mit Schulhof, Dialogsystem & iPad-Steuerung</p>
+    <p class="menu-sub menu-section">🎮 Spielmodus wählen</p>
+    <div class="mode-grid" id="modeGrid">
+      <button class="btn mode-btn active" data-mode="schultag"><span class="mode-icon">📚</span><span class="mode-name">Schultag</span><small>HA & Bosskampf</small></button>
+      <button class="btn mode-btn" data-mode="nachsitzen"><span class="mode-icon">⏱️</span><span class="mode-name">Nachsitzen</span><small>60 s überleben</small></button>
+      <button class="btn mode-btn" data-mode="flucht"><span class="mode-icon">🚪</span><span class="mode-name">Flucht</span><small>Schleichen & fliehen</small></button>
+      <button class="btn mode-btn" data-mode="pause"><span class="mode-icon">🌳</span><span class="mode-name">Chaos-Pause</span><small>Brezn-Combos</small></button>
+      <button class="btn mode-btn" data-mode="mensa"><span class="mode-icon">🍽️</span><span class="mode-name">Mensa-Stress</span><small>Neue Map</small></button>
+      <button class="btn mode-btn" data-mode="boss"><span class="mode-icon">👾</span><span class="mode-name">Boss-Turm</span><small>LV 1 bis ∞</small></button>
+    </div>
+    <p class="menu-sub menu-section">🧑‍🎓 Wähle deinen Avatar:</p>
     <button class="btn btn-ok" id="startBtn">▶ Spiel starten</button>
     <div class="stats-row">
       <span id="statCoins">💰 0 Coins</span>
       <span id="statXp">⭐ 0 XP</span>
       <span id="statBest">🏆 Best: 0</span>
     </div>
-    <div class="menu-sub" style="font-size:12px;line-height:1.6"><b style="color:var(--accent)">⌨️ Steuerung</b><br>WASD/Pfeile: laufen • Leertaste: Angriff • F: Papierflieger • E: sprechen • Q: Waffe • Shift: Sprinten<br>🚓 Bei Polizei: H = hinlegen & aufgeben</div>
+    <div class="menu-sub" style="font-size:12px;line-height:1.6"><b style="color:#67e8f9">⌨️ Steuerung</b><br>WASD/Pfeile: laufen • Leertaste: Angriff • F: Papierflieger • E: sprechen/Tür • Q: Waffe • Shift: Sprinten<br>🚓 Bei Polizei: H oder ✋-Button = hinlegen & aufgeben</div>
   </div>
 </div>
 
@@ -363,6 +402,11 @@ add(classGroup, C(0.35, 0.8), 0x475569, -11.5, 0.4, 9.5, true);
 add(classGroup, S(0.12), 0xffffff, -11.5, 0.85, 9.5);
 plane(classGroup, 1.8, 0.9, label('MATHE', '#2563eb'), 12.75, 2.6, 4).rotation.y = -Math.PI / 2;
 plane(classGroup, 1.8, 0.9, label('DEUTSCH', '#db2777'), -12.75, 2.6, 4).rotation.y = Math.PI / 2;
+for (const x of [-8, 8]) {
+  const lamp = new THREE.Mesh(B(3, 0.15, 0.8), new THREE.MeshBasicMaterial({ color: 0xfff7d6 }));
+  lamp.position.set(x, 6.7, 0); classGroup.add(lamp);
+}
+const classLight = new THREE.PointLight(0xfff2d0, 0.5, 40); classLight.position.set(0, 6, 0); classGroup.add(classLight);
 
 // --- Schulhof ---
 const yardGroup = new THREE.Group(); yardGroup.visible = false; scene.add(yardGroup);
@@ -483,12 +527,17 @@ function nameTag(g, text) {
 function createChild(hair, style, shirt, skin = SKIN) {
   const g = new THREE.Group();
   const legs = [-0.18, 0.18].map(x => limb(g, x, 0.65, 0.65, 0.24, 0x1e3a8a));
+  legs.forEach(l => add(l, B(0.24, 0.14, 0.34), 0x111827, 0, -0.65, 0.08, true));
   add(g, B(0.7, 0.8, 0.42), shirt, 0, 1.05, 0, true);
   add(g, B(0.5, 0.6, 0.22), 0x334155, 0, 1.08, -0.32, true);
+  add(g, B(0.24, 0.1, 0.05), 0xf8fafc, 0, 1.38, 0.22);
   const arms = [-0.47, 0.47].map(x => limb(g, x, 1.4, 0.55, 0.19, shirt, skin));
   add(g, S(0.42), skin, 0, 1.86, 0, true);
+  for (const x of [-0.42, 0.42]) add(g, S(0.08), skin, x, 1.86, 0);
+  add(g, S(0.05), skin, 0, 1.84, 0.44);
   for (const x of [-0.14, 0.14]) {
     add(g, S(0.08), 0xffffff, x, 1.9, 0.36); add(g, S(0.042), 0x111827, x, 1.9, 0.44);
+    add(g, B(0.12, 0.03, 0.03), 0x374151, x, 2.04, 0.4);
     if (style === 'nerd') add(g, Ring(0.12), 0x111827, x, 1.9, 0.46);
   }
   add(g, B(0.18, 0.04, 0.04), 0x9f1239, 0, 1.7, 0.39);
@@ -502,6 +551,7 @@ function createChild(hair, style, shirt, skin = SKIN) {
 function createSam() {
   const g = new THREE.Group();
   const legs = [-0.24, 0.24].map(x => limb(g, x, 0.95, 0.95, 0.36, 0x57534e));
+  legs.forEach(l => add(l, B(0.34, 0.16, 0.44), 0x111827, 0, -0.95, 0.1, true));
   add(g, B(1.05, 1.15, 0.65), 0x166534, 0, 1.52, 0, true);
   add(g, B(0.42, 0.3, 0.1), 0xffffff, 0, 1.97, 0.3);
   add(g, B(0.13, 0.62, 0.08), 0xdc2626, 0, 1.75, 0.37);
@@ -509,6 +559,8 @@ function createSam() {
   add(arms[1], B(0.09, 0.09, 1.1), 0xfacc15, 0, -0.92, 0.4, true);
   const headGroup = new THREE.Group(); headGroup.position.y = 2.6; g.add(headGroup);
   const head = add(headGroup, S(0.5), SKIN, 0, 0, 0, true);
+  add(headGroup, new THREE.SphereGeometry(0.52, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.45), 0x3b2314, 0, 0.08, -0.02);
+  for (const x of [-0.5, 0.5]) add(headGroup, S(0.1), SKIN, x, 0, 0);
   for (const x of [-0.43, 0.43]) add(headGroup, S(0.21), 0x9ca3af, x, 0.14, -0.08, true);
   add(headGroup, S(0.13), 0xe8a58a, 0, -0.06, 0.52, true);
   add(headGroup, B(0.42, 0.11, 0.1), 0x6b7280, 0, -0.21, 0.47, true);
@@ -684,6 +736,7 @@ document.querySelectorAll('.mode-btn').forEach(btn => {
     document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     mode = btn.dataset.mode;
+    document.getElementById('profileMode').textContent = btn.querySelector('.mode-name').textContent;
   };
 });
 document.getElementById('startBtn').onclick = startGame;
@@ -1315,7 +1368,7 @@ function startGame() {
   owned = mode === 'boss' ? [0, 1, 2, 3, 4] : []; wpn = mode === 'boss' ? 0 : -1;
   foe = foeMax = 100; phase = arrest = hitCd = punchT = 0; swat = 0;
   dmgBonus = speedBonus = 0; bossEnraged = bossPhase2 = false;
-  hemi.intensity = 1.6; extras.forEach(o => scene.remove(o)); extras.length = cops.length = 0; holzmann.visible = true; hemi.color.setHex(0xe0f2fe);
+  hemi.intensity = 1.6; dir.intensity = 1.8; extras.forEach(o => scene.remove(o)); extras.length = cops.length = 0; holzmann.visible = true; hemi.color.setHex(0xe0f2fe);
   unlockAudio(); window.speechSynthesis?.cancel(); onlySam(false); sfx('gong');
   state = 'play';
   hp = 100; rage = 10; score = 0; progress = 0; goal = 3;
@@ -1653,8 +1706,9 @@ function animate() {
   const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
   npcs.forEach((n, i) => n.position.y = Math.abs(Math.sin(t * 2.5 + i)) * 0.06);
   if (state === 'menu') {
-    player.position.set(0, 0, 7.6); player.rotation.y = Math.sin(t * 0.9) * 0.7; walk(player, false, t);
-    camera.position.set(-1.6, 2.1, 11.8); camera.lookAt(-1.6, 1.3, 7.6);
+    player.position.set(0, Math.sin(t * 1.6) * 0.04, 7.6); player.rotation.y = Math.sin(t * 0.6) * 0.5; walk(player, false, t);
+    camera.position.set(-2.6, 1.9, 11.0); camera.lookAt(-2.6, 1.25, 7.6);
+    hemi.intensity = 1.9; dir.intensity = 2.4;
   } else if (state === 'play') update(dt, t);
   else if (state === 'talk') {
     const k = talkTarget === holzmann ? holzmann.scale.x : 1, p = talkTarget.position;
@@ -1690,20 +1744,17 @@ const HEROES = [
   ['Felix', SKIN, 0x0f0f0f, 'straight', 0x64748b, 1, 1]
 ];
 const pick = document.createElement('div');
-pick.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0';
-const pickLabel = document.createElement('div');
-pickLabel.className = 'menu-sub'; pickLabel.style.cssText = 'font-weight:800;color:var(--accent);margin:0';
-pickLabel.textContent = '🧑‍🎓 Wähle deinen Avatar:';
-document.getElementById('startBtn').before(pickLabel);
+pick.className = 'hero-grid';
 document.getElementById('startBtn').before(pick);
 HEROES.forEach(([name, skin, hair, style, shirt, w, h]) => {
   const b = document.createElement('button');
-  b.className = 'btn'; b.textContent = name;
-  b.style.cssText = `padding:6px 12px;font-size:14px;width:auto;border-color:#${shirt.toString(16).padStart(6, '0')}`;
+  b.className = 'btn hero-btn';
+  b.innerHTML = `<span class="hero-avatar" style="--c:#${shirt.toString(16).padStart(6, '0')}">${name[0]}</span><span class="hero-name">${name}</span>`;
   b.onclick = () => {
     const n = createChild(hair, style, shirt, skin); nameTag(n, name); n.scale.set(w, 1, w); n.userData.h = 1;
     scene.remove(player); scene.add(n); player = n;
-    [...pick.children].forEach(c => c.style.outline = c === b ? '3px solid #fde047' : '');
+    [...pick.children].forEach(c => c.classList.toggle('selected', c === b));
+    document.getElementById('profileName').textContent = name;
   };
   pick.append(b);
 });
