@@ -1365,6 +1365,7 @@ function setArea(to) {
 function startGame() {
   document.getElementById('tWpn').style.display = mode === 'boss' || mode === 'schultag' ? '' : 'none';
   undress(); area = 'klasse'; flurGroup.visible = gymGroup.visible = false; prisonGroup.visible = false; doorWait = 0; nearDoor = null; rename();
+  lena.position.set(-10.5, 0, 3.7); theo.position.set(10.5, 0, 3.7); mo.position.set(-3.5, 0, -0.8);
   owned = mode === 'boss' ? [0, 1, 2, 3, 4] : []; wpn = mode === 'boss' ? 0 : -1;
   foe = foeMax = 100; phase = arrest = hitCd = punchT = 0; swat = 0;
   dmgBonus = speedBonus = 0; bossEnraged = bossPhase2 = false;
@@ -1607,7 +1608,7 @@ function update(dt, t) {
       sfx('item'); toast(`🎁 ${WEAPONS[wpn]} erhalten! Angreifen mit AKTION`);
     }
     doorWait -= dt;
-    nearDoor = !phase && doorWait <= 0 ? (AREAS[area].doors.find(([x, z]) => flat(player.position, { x, z }) < 1.5) || null) : null;
+    nearDoor = !phase && doorWait <= 0 ? (AREAS[area].doors.find(([x, z]) => flat(player.position, { x, z }) < 1.8) || null) : null;
   }
   if (phase) return aftermath(dt, t);
   if (mode === 'mensa') return mensaUpdate(dt, t);
@@ -1707,7 +1708,8 @@ function animate() {
   npcs.forEach((n, i) => n.position.y = Math.abs(Math.sin(t * 2.5 + i)) * 0.06);
   if (state === 'menu') {
     player.position.set(0, Math.sin(t * 1.6) * 0.04, 7.6); player.rotation.y = Math.sin(t * 0.6) * 0.5; walk(player, false, t);
-    camera.position.set(-2.6, 1.9, 11.0); camera.lookAt(-2.6, 1.25, 7.6);
+    lena.position.set(-1.6, 0, 7.2); theo.position.set(1.6, 0, 7.2); mo.position.set(-0.8, 0, 5.8);
+    camera.position.set(-1.2, 2.0, 11.5); camera.lookAt(-1.2, 1.1, 7.0);
     hemi.intensity = 1.9; dir.intensity = 2.4;
   } else if (state === 'play') update(dt, t);
   else if (state === 'talk') {
