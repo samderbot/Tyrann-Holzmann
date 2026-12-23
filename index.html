@@ -1024,7 +1024,7 @@ function startGame() {
   updateHUD(); updateTouchVisibility();
   toast({ schultag: '📚 Sammle 3 Hausaufgaben. Dann kommt der Boss!', nachsitzen: '⏱️ Überlebe 60 Sekunden!', flucht: '🚪 Meide sein Blickfeld. Unter Tischen stillhalten versteckt dich.', pause: '🥨 Brezn schnell hintereinander geben Combos!' }[mode]);
   setupMensa(); showRoom();
-  if (mode === 'schultag') { car = makeCar(); equip(); }
+  if (mode === 'schultag') { car = makeCar(); car.visible = area === 'hof'; equip(); }
   if (mode === 'boss') { tier = 0; spawnBoss(); updateHUD(); }
 }
 
