@@ -258,7 +258,7 @@ dir.shadow.mapSize.set(2048, 2048);
 Object.assign(dir.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22 });
 dir.shadow.camera.updateProjectionMatrix();
 dir.shadow.bias = -0.0005; dir.intensity = 1.8; hemi.intensity = 1.6;
-scene.fog.near = 22; scene.fog.far = 55;
+scene.fog.near = 35; scene.fog.far = 90;
 const grad = new THREE.DataTexture(new Uint8Array([110, 190, 255]), 3, 1, THREE.RedFormat);
 grad.needsUpdate = true;
 const ink = new THREE.MeshBasicMaterial({ color: 0x111827, side: THREE.BackSide });
@@ -289,16 +289,16 @@ const label = (text, bg) => tex(512, 128, g => {
 
 // --- Klassenzimmer ---
 const classGroup = new THREE.Group(); scene.add(classGroup);
-plane(classGroup, 34, 26, tex(512, 512, g => {
+plane(classGroup, 48, 44, tex(512, 512, g => {
   g.fillStyle = '#7c4a1e'; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 16; i++) for (let k = -1; k < 4; k++) {
     g.fillStyle = `hsl(30,48%,${44 + ((i * 7 + k * 5 + 20) % 11)}%)`;
     g.fillRect(k * 170 + (i % 3) * 57, i * 32, 167, 30);
   }
 }), 0, 0, 0, true);
-add(classGroup, B(34, 7, 0.4), 0xf2dfb8, 0, 3.5, -13);
+add(classGroup, B(48, 7, 0.4), 0xf2dfb8, 0, 3.5, -22);\nadd(classGroup, B(48, 7, 0.4), 0xe8cfa0, 0, 3.5, 22);
 for (const x of [-17, 17]) {
-  add(classGroup, B(0.4, 5, 26), 0xe8cfa0, x, 2.5, 0);
+  add(classGroup, B(0.4, 5, 44), 0xe8cfa0, x, 2.5, 0);
   for (const z of [-8, -2.7, 2.7, 8]) {
     add(classGroup, B(0.5, 2.4, 2.8), 0xffffff, x, 2.8, z);
     add(classGroup, B(0.56, 2.1, 2.5), 0x7dd3fc, x, 2.8, z);
@@ -698,10 +698,10 @@ function wave() {
   extras.forEach(o => scene.remove(o)); extras.length = cops.length = 0;
   const [unit, icon, shirt, health, speed, count] = UNITS[swat];
   for (let i = 0; i < count; i++) {
-    const c = helper(`${icon} ${nextName()}`, shirt);
+    const c = helper(`${icon} ${nextName()}`, shirt, (i - (count - 1) / 2) * 1.25);
     if (swat === 0) { add(c, C(0.44, 0.24), 0x172554, 0, 2.3, 0, true); add(c.userData.arms[1], B(0.12, 0.9, 0.12), 0x111827, 0, -0.9, 0); }
     else tacticalGear(c, swat === 2);
-    Object.assign(c.userData, { hp: health, speed, stun: 0.6 + i * 0.4 }); cops.push(c);
+    Object.assign(c.userData, { hp: health, speed, stun: 0.25 + i * 0.18 }); cops.push(c);
   }
   sfx(swat === 2 ? 'boss' : 'siren'); toast(`${icon} ${unit} stürmt rein!`);
 }
@@ -987,7 +987,7 @@ function showRoom() {
 function setArea(to) {
   const from = area; area = to; doorWait = 1;
   for (const k in AREAS) AREAS[k].g.visible = k === to;
-  const sky = to === 'hof' ? 0x7dd3fc : 0x0b1020;
+  const sky = to === 'hof' ? 0x7dd3fc : 0xdbeafe;
   scene.background = new THREE.Color(sky); scene.fog.color.set(sky);
   projectiles.forEach(p => scene.remove(p)); projectiles.length = 0;
   const [x, z] = AREAS[to].doors.find(d => d[2] === from);
@@ -1012,7 +1012,7 @@ function startGame() {
   projectiles.length = items.length = bits.length = 0;
   const isYard = mode === 'pause' || mode === 'boss';
   classGroup.visible = !isYard && mode !== 'mensa'; yardGroup.visible = isYard; mensaGroup.visible = mode === 'mensa';
-  const sky = isYard ? 0x7dd3fc : 0x0b1020;
+  const sky = isYard ? 0x7dd3fc : 0xdbeafe;
   scene.background = new THREE.Color(sky); scene.fog.color.set(sky);
   for (let i = 0; i < { schultag: 3, nachsitzen: 2, flucht: 3, pause: 5 }[mode]; i++) spawnItem();
   document.getElementById('menuOverlay').style.display = 'none';
