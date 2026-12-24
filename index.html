@@ -262,7 +262,7 @@ import * as THREE from 'three';
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 
@@ -358,8 +358,8 @@ plane(classGroup, 9, 3.1, tex(900, 310, g => {
 add(classGroup, C(0.6, 0.15), 0xffffff, -7, 4.8, -12.7, true).rotation.x = Math.PI / 2;
 add(classGroup, B(0.07, 0.45, 0.05), 0x111827, -7, 4.98, -12.55);
 add(classGroup, B(0.32, 0.07, 0.05), 0x111827, -6.88, 4.8, -12.55);
-const door = add(classGroup, B(2, 3.4, 0.2), 0x9a3412, 10, 1.7, -12.7, true);
-plane(classGroup, 1.8, 0.45, label('AUSGANG', '#16a34a'), 10, 3.9, -12.75);
+const door = add(classGroup, B(2, 3.4, 0.2), 0x9a3412, 7, 1.7, -12.7, true);
+plane(classGroup, 1.8, 0.45, label('AUSGANG', '#16a34a'), 7, 3.9, -12.75);
 add(classGroup, B(3.2, 1.1, 1.1), 0x6b3a12, -6, 0.55, -10.6, true);
 add(classGroup, S(0.2), 0xdc2626, -5.2, 1.3, -10.5, true);
 add(classGroup, B(2.6, 2.2, 0.5), 0x78350f, 6.4, 1.1, -12.5, true);
@@ -467,6 +467,7 @@ plane(flurGroup, 3, 1.2, tex(300, 120, g => {
 }), -4.5, 3.8, -4.75);
 add(flurGroup, C(0.45, 0.8), 0xb45309, 15.5, 0.4, 3, true); add(flurGroup, S(0.75), 0x16a34a, 15.5, 1.4, 3, true);
 add(flurGroup, B(3, 0.4, 0.8), 0x92400e, -14, 0.2, 2, true);
+add(flurGroup, B(34, 5, 0.4), 0xfde68a, 0, 2.5, 6);
 plane(gymGroup, 34, 24, tex(680, 480, g => {
   g.fillStyle = '#d99a4e'; g.fillRect(0, 0, 680, 480);
   g.strokeStyle = '#fff'; g.lineWidth = 6; g.strokeRect(40, 40, 600, 400);
@@ -484,6 +485,8 @@ let mi = 0;
 for (const x of [-12, -6, 0, 6, 12]) add(gymGroup, B(3, 0.12, 2), [0x3b82f6, 0xef4444][mi++ % 2], x, 0.07, -8, true);
 plane(gymGroup, 6, 1.2, label('TURNHALLE 9b', '#1e3a8a'), 0, 5.6, -10.9);
 for (const [x, z, c] of [[-4, 4, 0xf97316], [3, 5, 0x22c55e], [6, -3, 0xef4444]]) add(gymGroup, S(0.4), c, x, 0.4, z, true);
+for (const x of [-17, 17]) add(gymGroup, B(0.4, 7, 24), 0xbfdbfe, x, 3.5, 0);
+add(gymGroup, B(34, 7, 0.4), 0xbfdbfe, 0, 3.5, 12);
 
 // Poster und Blumen
 ['1+1=2', 'ABC', 'E = mc²', 'BIO'].forEach((t, i) => plane(classGroup, 1.8, 0.9, label(t, ['#db2777', '#2563eb', '#059669', '#d97706'][i]), [-11, -8, 6.5, 10][i], 2.6, -12.75));
@@ -506,7 +509,7 @@ for (const x of [5, 9]) {
 for (const [x, z] of [[-5, 10], [0, 10.5], [12, 5]]) add(yardGroup, S(0.35), 0xf97316, x, 0.35, z, true);
 add(yardGroup, C(0.35, 0.8), 0x475569, 14, 0.4, -2, true);
 const AREAS = {
-  klasse: { g: classGroup, name: '🏫 Klasse 9b', min: -11.8, max: 11.8, xw: 11.5, doors: [[10, -11.8, 'flur']] },
+  klasse: { g: classGroup, name: '🏫 Klasse 9b', min: -11.8, max: 11.8, xw: 11.5, doors: [[7, -11.8, 'flur']] },
   flur: { g: flurGroup, name: '🚪 Flur', min: -3.8, max: 4.5, doors: [[-9, -3.8, 'klasse'], [0, -3.8, 'turnhalle'], [9, -3.8, 'hof']] },
   turnhalle: { g: gymGroup, name: '🏀 Turnhalle', min: -10, max: 10, doors: [[0, -10, 'flur']] },
   hof: { g: yardGroup, name: '🌳 Schulhof', min: -10.2, max: 11.8, doors: [[0, -10, 'flur']] }
@@ -579,6 +582,8 @@ plane(mensaGroup, 24, 18, tex(384, 288, g => {
   for (let x = 0; x < 16; x++) for (let y = 0; y < 12; y++) { g.fillStyle = (x + y) % 2 ? '#f8fafc' : '#38bdf8'; g.fillRect(x * 24, y * 24, 24, 24); }
 }), 0, 0, 0, true);
 add(mensaGroup, B(24, 6, 0.4), 0xfde68a, 0, 3, -9);
+for (const x of [-12, 12]) add(mensaGroup, B(0.4, 6, 18), 0xfde68a, x, 3, 0);
+add(mensaGroup, B(24, 6, 0.4), 0xfde68a, 0, 3, 9);
 add(mensaGroup, B(14, 1.2, 1.2), 0x9a3412, 0, 0.6, -6.8, true);
 plane(mensaGroup, 4, 1, label('MENSA', '#dc2626'), 0, 4.2, -8.75);
 const FOODS = [['🥨', new THREE.TorusGeometry(0.4, 0.14, 8, 20), 0xb45309], ['🍕', C(0.5, 0.15), 0xf59e0b], ['🍎', S(0.38), 0xdc2626]];
@@ -646,6 +651,76 @@ const prisonGuards = prisonGuardPts.map((pts, i) => {
 });
 let prisonKeyOwned = false, prisonDoorOpen = false;
 const prisonExit = new THREE.Vector3(0, 0, 6.2), prisonDoorPos = new THREE.Vector3(7, 0, -2);
+
+const BOUNDS = {
+  klasse: { x: 12.6, zMin: -12.6, zMax: 13.6 }, flur: { x: 15.5, zMin: -3.8, zMax: 4.5 },
+  turnhalle: { x: 15.5, zMin: -10, zMax: 10 }, hof: { x: 15.5, zMin: -10.2, zMax: 11.8 },
+  mensa: { x: 10.5, zMin: -7.5, zMax: 7.5 }, prison: { x: 8.5, zMin: -5.5, zMax: 5.5 }
+};
+const OBSTACLES = {
+  klasse: [
+    ...desks.map(d => ({ x: d.x, z: d.z, hx: 1.3, hz: 1.0 })),
+    { x: -6, z: -10.6, hx: 1.7, hz: 0.7 }, { x: 6.4, z: -12.5, hx: 1.4, hz: 0.4 },
+    { x: -11.8, z: -11.8, hx: 0.8, hz: 0.8 }, { x: 11.8, z: -11.8, hx: 0.8, hz: 0.8 },
+    { x: -11.8, z: 11, hx: 0.8, hz: 0.8 }, { x: 11.8, z: 11, hx: 0.8, hz: 0.8 }
+  ],
+  flur: [],
+  turnhalle: [{ x: -4, z: 4, hx: 0.5, hz: 0.5 }, { x: 3, z: 5, hx: 0.5, hz: 0.5 }, { x: 6, z: -3, hx: 0.5, hz: 0.5 }],
+  hof: [
+    { x: -11, z: -8, hx: 0.6, hz: 0.6 }, { x: 11, z: -8, hx: 0.6, hz: 0.6 },
+    { x: -11, z: 8, hx: 0.6, hz: 0.6 }, { x: 11, z: 8, hx: 0.6, hz: 0.6 },
+    { x: -8, z: 3, hx: 1.6, hz: 0.6 }, { x: 8, z: 3, hx: 1.6, hz: 0.6 },
+    { x: 0, z: -3, hx: 1.9, hz: 1.1 }, { x: 5, z: 9, hx: 1.2, hz: 0.4 }, { x: 9, z: 9, hx: 1.2, hz: 0.4 }
+  ],
+  mensa: [],
+  prison: [{ x: -6, z: -4.5, hx: 0.8, hz: 1.6 }]
+};
+function currentCollisionKey() {
+  if (prisonGroup.visible) return 'prison';
+  if (classGroup.visible) return 'klasse';
+  if (gymGroup.visible) return 'turnhalle';
+  if (yardGroup.visible) return 'hof';
+  if (mensaGroup.visible) return 'mensa';
+  return area;
+}
+function collideAxis(pos, axis, r = 0.35) {
+  const key = currentCollisionKey(), b = BOUNDS[key];
+  if (b) {
+    if (axis === 'x') pos.x = THREE.MathUtils.clamp(pos.x, -b.x, b.x);
+    else pos.z = THREE.MathUtils.clamp(pos.z, b.zMin, b.zMax);
+  }
+  for (const o of (OBSTACLES[key] || [])) {
+    if (pos.x > o.x - o.hx - r && pos.x < o.x + o.hx + r && pos.z > o.z - o.hz - r && pos.z < o.z + o.hz + r) {
+      if (axis === 'x') pos.x = pos.x < o.x ? o.x - o.hx - r : o.x + o.hx + r;
+      else pos.z = pos.z < o.z ? o.z - o.hz - r : o.z + o.hz + r;
+    }
+  }
+}
+function collide(pos, r = 0.35) {
+  const key = currentCollisionKey(), b = BOUNDS[key];
+  const clampBounds = () => {
+    if (b) {
+      pos.x = THREE.MathUtils.clamp(pos.x, -b.x, b.x);
+      pos.z = THREE.MathUtils.clamp(pos.z, b.zMin, b.zMax);
+    }
+  };
+  clampBounds();
+  for (const o of (OBSTACLES[key] || [])) {
+    const cx = Math.max(o.x - o.hx, Math.min(pos.x, o.x + o.hx));
+    const cz = Math.max(o.z - o.hz, Math.min(pos.z, o.z + o.hz));
+    const dx = pos.x - cx, dz = pos.z - cz, d = Math.hypot(dx, dz);
+    if (d < r) {
+      if (d < 0.0001) {
+        const px = o.hx - Math.abs(pos.x - o.x), pz = o.hz - Math.abs(pos.z - o.z);
+        if (px < pz) pos.x = o.x + (pos.x >= o.x ? 1 : -1) * (o.hx + r);
+        else pos.z = o.z + (pos.z >= o.z ? 1 : -1) * (o.hz + r);
+      } else {
+        pos.x = cx + (dx / d) * r; pos.z = cz + (dz / d) * r;
+      }
+    }
+  }
+  clampBounds();
+}
 const cone = new THREE.Mesh(new THREE.CircleGeometry(8, 24, -Math.PI / 2 - 0.55, 1.1), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.3, depthWrite: false }));
 cone.rotation.x = -Math.PI / 2; cone.position.y = 0.06; cone.visible = false; holzmann.add(cone);
 
@@ -660,10 +735,19 @@ function rename() {
     c.tag.material.map = label(nextName(), '#111827cc');
   }
 }
+const SAFE_SPAWNS = {
+  klasse: [-7, 0, 7].flatMap(x => [-8, -4, 0, 4, 8, 12].map(z => [x, z])),
+  hof: [[0, 6], [5, 6], [-5, 6], [0, 0], [5, 0], [-5, 0], [0, -6], [5, -6], [-5, -6], [12, 0], [-12, 0]]
+};
 function spawnItem() {
   const m = add(scene, ITEM[mode][0], ITEM[mode][1], 0, 0.9, 0, true);
-  do m.position.set((Math.random() - 0.5) * (mode === 'pause' ? 28 : 20), 0.9, (Math.random() - 0.5) * 20);
-  while (Math.hypot(m.position.x - player.position.x, m.position.z - player.position.z) < 4);
+  const spots = SAFE_SPAWNS[currentCollisionKey()] || SAFE_SPAWNS.klasse;
+  let spot = spots[Math.floor(Math.random() * spots.length)];
+  for (let tries = 0; tries < 10; tries++) {
+    if (Math.hypot(spot[0] - player.position.x, spot[1] - player.position.z) >= 4) break;
+    spot = spots[Math.floor(Math.random() * spots.length)];
+  }
+  m.position.set(spot[0], 0.9, spot[1]);
   items.push(m);
 }
 function burst(pos, color) {
@@ -886,14 +970,15 @@ function wave() {
   }
   sfx(swat === 2 ? 'boss' : 'siren'); toast(`${icon} ${unit} stürmt rein!`);
   if (swat === 2 && classGroup.visible) {
-    door.rotation.x = -1.3; door.position.set(10, 0.5, -12.2);
-    burst(new THREE.Vector3(10, 1.5, -12.4), 0x9a3412);
+    door.rotation.x = -1.3; door.position.set(7, 0.5, -12.2);
+    burst(new THREE.Vector3(7, 1.5, -12.4), 0x9a3412);
     toast('💥 Die Titan-Einheit bricht die Tür auf!');
   }
 }
 function go(o, to, speed, dt, t) {
   const v = to.clone().sub(o.position).setY(0), d = v.length();
   if (d > 0.1) { o.position.add(v.clampLength(0, speed * dt)); o.rotation.y = Math.atan2(v.x, v.z); }
+  if (o !== player) collide(o.position, 0.35);
   walk(o, d > 0.1, t);
 }
 function finish(win, title, text) {
@@ -1128,7 +1213,7 @@ function undress() {
   gear.forEach(m => m.parent.remove(m)); gear = []; if (world) { scene.remove(world); world = null; }
   player.rotation.set(0, 0, 0); player.position.y = 0; player.scale.y = 1;
   player.userData.arms.forEach(a => a.rotation.set(0, 0, 0));
-  door.rotation.set(0, 0, 0); door.position.set(10, 1.7, -12.7);
+  door.rotation.set(0, 0, 0); door.position.set(7, 1.7, -12.7);
   surrendering = false;
 }
 function playerArrest(dt, t) {
@@ -1566,7 +1651,15 @@ const clock = new THREE.Clock();
 const banner = document.getElementById('promptBanner');
 const RED = new THREE.Color(0xef4444);
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-function keepCameraInside() { if (classGroup.visible) camera.position.z = Math.min(camera.position.z, 12.8); }
+function keepCameraInside() {
+  let zMax = 12.8;
+  if (prisonGroup.visible) zMax = 5.8;
+  else if (gymGroup.visible) zMax = 11;
+  else if (yardGroup.visible) zMax = 19;
+  else if (flurGroup.visible) zMax = 5.5;
+  else if (mensaGroup.visible) zMax = 8;
+  camera.position.z = Math.min(camera.position.z, zMax);
+}
 const WAYPOINTS = [[-10.5, -9], [10.5, -9], [10.5, 6], [-7, 6], [-7, -9], [-10.5, 9]];
 function walk(f, moving, t) {
   const a = moving ? Math.sin(t * 12) * 0.7 : 0, { legs, arms } = f.userData;
@@ -1587,13 +1680,11 @@ function update(dt, t) {
   if (keys.KeyD || keys.ArrowRight) mx += 1;
   const moving = Math.hypot(mx, mz) > 0.1;
   if (moving && phase !== 3 && phase !== 4) {
-    let xLim = 15.5, zMin = mode === 'pause' ? -10.2 : -11.8, zMax = 11.8;
-    if (phase === 5) { xLim = 8.5; zMin = -5.5; zMax = 5.5; }
-    else if (mode === 'schultag') { xLim = AREAS[area].xw || 15.5; zMin = AREAS[area].min; zMax = AREAS[area].max; }
-    else if (mode === 'boss') { const b = BOSS_ARENAS[bossArena]; xLim = b.x; zMin = b.zMin; zMax = b.zMax; }
     const step = ((keys.ShiftLeft || touchSprint ? 8.2 : 5.4) + speedBonus) * dt / Math.hypot(mx, mz);
-    player.position.x = THREE.MathUtils.clamp(player.position.x + mx * step, -xLim, xLim);
-    player.position.z = THREE.MathUtils.clamp(player.position.z + mz * step, zMin, zMax);
+    player.position.x += mx * step;
+    collideAxis(player.position, 'x');
+    player.position.z += mz * step;
+    collideAxis(player.position, 'z');
     player.rotation.y = Math.atan2(mx, mz);
   }
   walk(player, moving, t);
@@ -1621,7 +1712,7 @@ function update(dt, t) {
   for (let i = items.length - 1; i >= 0; i--) {
     const it = items[i];
     it.rotation.y += dt * 2.5; it.position.y = 0.9 + Math.sin(t * 3 + i) * 0.15;
-    if (!it.visible || flat(player.position, it.position) > 1.2) continue;
+    if (!it.visible || flat(player.position, it.position) > 1.8) continue;
     scene.remove(it); items.splice(i, 1); burst(it.position, 0xfde047); sfx('item');
     if (mode === 'pause') { combo = Math.min(5, combo + 1); comboT = 3.5; score += 100 * combo; spawnItem(); }
     else if (mode === 'nachsitzen') { score += 100; spawnItem(); }
@@ -1633,7 +1724,7 @@ function update(dt, t) {
   }
   const open = mode === 'flucht' && progress >= 3;
   door.material.color.setHex(open ? 0x22c55e : 0x9a3412);
-  if (open && flat(player.position, { x: 10, z: -11.8 }) < 1.5) { score += 500; return endGame(true); }
+  if (open && flat(player.position, { x: 7, z: -11.8 }) < 1.5) { score += 500; return endGame(true); }
 
   let target = player.position, hSpeed = 1.6 + rage * 0.024, sees = true;
   if (mode === 'boss') {
@@ -1658,6 +1749,7 @@ function update(dt, t) {
   if (active) {
     const v = new THREE.Vector3(target.x - holzmann.position.x, 0, target.z - holzmann.position.z).normalize();
     holzmann.position.addScaledVector(v, hSpeed * dt);
+    collide(holzmann.position, 0.5);
     holzmann.rotation.y = Math.atan2(v.x, v.z);
     fireTimer -= dt;
     if (fireTimer <= 0 && sees) {
@@ -1675,6 +1767,18 @@ function update(dt, t) {
   }
 
   if (theo.visible && theoCd <= 0 && flat(player.position, theo.position) < 1.8) { theoCd = 9; alertT = 2.5; sfx('petz'); rage = Math.min(100, rage + 12); toast(`🤓 ${theo.userData.name} petzt! +12 Wut`); }
+  if (phase === 0 && area === 'klasse' && classGroup.visible) {
+    for (const n of npcs) {
+      if (!n.visible) continue;
+      const u = n.userData;
+      if (!u.wanderTo || u.wanderT <= 0) {
+        u.wanderT = 2 + Math.random() * 3;
+        u.wanderTo = new THREE.Vector3((Math.random() - 0.5) * 16, 0, (Math.random() - 0.5) * 16);
+      }
+      u.wanderT -= dt;
+      if (flat(n.position, u.wanderTo) > 0.5) go(n, u.wanderTo, 1.1, dt, t);
+    }
+  }
   if (moT <= 0) { moT = 10; if (mode !== 'flucht' && mode !== 'boss') throwPlane(mo); }
 
   for (let i = projectiles.length - 1; i >= 0; i--) {
