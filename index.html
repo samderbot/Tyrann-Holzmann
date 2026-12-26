@@ -525,52 +525,64 @@ function nameTag(g, text) {
 }
 function createChild(hair, style, shirt, skin = SKIN) {
   const g = new THREE.Group();
-  const legs = [-0.18, 0.18].map(x => limb(g, x, 0.65, 0.65, 0.24, 0x1e3a8a));
-  legs.forEach(l => add(l, B(0.24, 0.14, 0.34), 0x111827, 0, -0.65, 0.08, true));
-  add(g, B(0.7, 0.8, 0.42), shirt, 0, 1.05, 0, true);
-  add(g, B(0.5, 0.6, 0.22), 0x334155, 0, 1.08, -0.32, true);
-  add(g, B(0.24, 0.1, 0.05), 0xf8fafc, 0, 1.38, 0.22);
-  const arms = [-0.47, 0.47].map(x => limb(g, x, 1.4, 0.55, 0.19, shirt, skin));
-  add(g, S(0.42), skin, 0, 1.86, 0, true);
-  for (const x of [-0.42, 0.42]) add(g, S(0.08), skin, x, 1.86, 0);
-  add(g, S(0.05), skin, 0, 1.84, 0.44);
+  const dark = 0x172033, shoe = 0x0b1220;
+  const legs = [-0.19, 0.19].map(x => {
+    const l = limb(g, x, 0.66, 0.68, 0.22, 0x26354f);
+    add(l, B(0.27, 0.13, 0.38), shoe, 0, -0.65, 0.08, true);
+    return l;
+  });
+  // Hoodie / jacket with layered collar and zipper
+  add(g, new THREE.CapsuleGeometry(0.39, 0.43, 6, 12), shirt, 0, 1.18, 0, true);
+  add(g, B(0.13, 0.62, 0.035), 0xe2e8f0, 0, 1.18, 0.36, true);
+  add(g, B(0.34, 0.12, 0.05), dark, 0, 1.55, 0.05, true);
+  add(g, B(0.42, 0.12, 0.04), 0x0f172a, 0, 0.88, 0.22);
+  const arms = [-0.48, 0.48].map(x => limb(g, x, 1.38, 0.58, 0.17, shirt, skin));
+  arms.forEach((arm, i) => { arm.rotation.z = i ? -0.08 : 0.08; });
+  add(g, S(0.39), skin, 0, 1.91, 0, true);
+  // Ears, eyes, brows and a clear hairstyle silhouette
+  for (const x of [-0.39, 0.39]) add(g, S(0.085), skin, x, 1.91, 0.02);
   for (const x of [-0.14, 0.14]) {
-    add(g, S(0.08), 0xffffff, x, 1.9, 0.36); add(g, S(0.042), 0x111827, x, 1.9, 0.44);
-    add(g, B(0.12, 0.03, 0.03), 0x374151, x, 2.04, 0.4);
-    if (style === 'nerd') add(g, Ring(0.12), 0x111827, x, 1.9, 0.46);
+    add(g, S(0.085), 0xffffff, x, 1.94, 0.34);
+    add(g, S(0.043), 0x111827, x, 1.94, 0.405);
+    add(g, B(0.14, 0.035, 0.035), 0x263244, x, 2.08, 0.36);
   }
-  add(g, B(0.18, 0.04, 0.04), 0x9f1239, 0, 1.7, 0.39);
-  add(g, new THREE.SphereGeometry(0.45, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.4), hair, 0, 1.9, -0.02);
-  if (style === 'spiky') for (let i = -1; i <= 1; i++) add(g, new THREE.ConeGeometry(0.15, 0.36, 6), hair, i * 0.18, 2.37, 0, true);
-  if (style === 'ponytail') add(g, new THREE.ConeGeometry(0.17, 0.7, 8), hair, 0, 1.85, -0.55, true).rotation.x = Math.PI + 0.5;
-  if (style === 'curls') for (let i = 0; i < 12; i++) add(g, S(0.15), hair, Math.cos(i * 0.9) * (i < 8 ? 0.36 : 0.16), i < 8 ? 2.16 : 2.3, Math.sin(i * 0.9) * (i < 8 ? 0.36 : 0.16) - 0.04, true);
-  if (style === 'straight') add(g, B(0.82, 0.55, 0.22), hair, 0, 1.92, -0.32, true);
+  add(g, B(0.17, 0.035, 0.035), 0x9f1239, 0, 1.73, 0.36);
+  add(g, S(0.42), hair, 0, 2.12, -0.045, true);
+  if (style === 'spiky') for (let i=-1;i<=1;i++) add(g,new THREE.ConeGeometry(0.13,0.34,7),hair,i*0.17,2.43,0,true);
+  if (style === 'ponytail') { const tail=add(g,new THREE.CapsuleGeometry(0.09,0.45,4,8),hair,0,1.83,-0.43,true); tail.rotation.x=-0.5; }
+  if (style === 'curls') for(let i=0;i<13;i++) add(g,S(0.13),hair,Math.cos(i*0.9)*0.34,2.19,Math.sin(i*0.9)*0.30-0.04,true);
+  if (style === 'straight') add(g,B(0.75,0.36,0.2),hair,0,2.02,-0.25,true);
   g.userData = { legs, arms }; return g;
 }
 function createSam() {
   const g = new THREE.Group();
-  const legs = [-0.24, 0.24].map(x => limb(g, x, 0.95, 0.95, 0.36, 0x57534e));
-  legs.forEach(l => add(l, B(0.34, 0.16, 0.44), 0x111827, 0, -0.95, 0.1, true));
-  add(g, B(1.05, 1.15, 0.65), 0x166534, 0, 1.52, 0, true);
-  add(g, B(0.42, 0.3, 0.1), 0xffffff, 0, 1.97, 0.3);
-  add(g, B(0.13, 0.62, 0.08), 0xdc2626, 0, 1.75, 0.37);
-  const arms = [-0.68, 0.68].map(x => limb(g, x, 2.02, 0.85, 0.26, 0x166534, SKIN));
-  add(arms[1], B(0.09, 0.09, 1.1), 0xfacc15, 0, -0.92, 0.4, true);
-  const headGroup = new THREE.Group(); headGroup.position.y = 2.6; g.add(headGroup);
-  const head = add(headGroup, S(0.5), SKIN, 0, 0, 0, true);
-  add(headGroup, new THREE.SphereGeometry(0.52, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.45), 0x3b2314, 0, 0.08, -0.02);
-  for (const x of [-0.5, 0.5]) add(headGroup, S(0.1), SKIN, x, 0, 0);
-  for (const x of [-0.43, 0.43]) add(headGroup, S(0.21), 0x9ca3af, x, 0.14, -0.08, true);
-  add(headGroup, S(0.13), 0xe8a58a, 0, -0.06, 0.52, true);
-  add(headGroup, B(0.42, 0.11, 0.1), 0x6b7280, 0, -0.21, 0.47, true);
-  const mouth = add(headGroup, B(0.2, 0.04, 0.04), 0x7f1d1d, 0, -0.33, 0.4);
-  const [lEye, rEye] = [-0.18, 0.18].map(x => {
-    const m = new THREE.Mesh(S(0.055), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
-    m.position.set(x, 0.08, 0.49); headGroup.add(m); add(headGroup, Ring(0.13), 0x111827, x, 0.08, 0.52); return m;
+  const legs = [-0.25,0.25].map(x => {
+    const l=limb(g,x,0.91,0.92,0.31,0x343b48);
+    add(l,B(0.38,0.18,0.48),0x111827,0,-0.9,0.1,true); return l;
   });
-  const brows = [-0.18, 0.18].map(x => add(headGroup, B(0.26, 0.07, 0.06), 0x374151, x, 0.28, 0.45));
-  g.userData = { headGroup, head, lEye, rEye, brows, mouth, legs, arms };
-  return g;
+  // Broad teacher silhouette, dark trousers and a sharp green blazer
+  add(g,new THREE.CapsuleGeometry(0.57,0.55,7,14),0x14532d,0,1.55,0,true);
+  add(g,B(0.12,1.02,0.055),0xd1d5db,0,1.55,0.51,true);
+  add(g,B(0.22,0.48,0.08),0x991b1b,0,1.53,0.55,true);
+  add(g,B(0.26,0.12,0.08),0xf8fafc,0,1.99,0.43,true);
+  const arms=[-0.69,0.69].map(x=>limb(g,x,1.98,0.9,0.25,0x166534,SKIN));
+  add(arms[1],B(0.1,0.1,1.15),0xfacc15,0,-0.92,0.4,true);
+  const headGroup=new THREE.Group(); headGroup.position.y=2.57; g.add(headGroup);
+  add(headGroup,S(0.49),SKIN,0,0,0,true);
+  // swept-back hair, ears, expressive eyebrows and eyes
+  add(headGroup,new THREE.SphereGeometry(0.52,20,14,0,Math.PI*2,0,Math.PI*0.43),0x302018,0,0.12,-0.035,true);
+  add(headGroup,B(0.66,0.17,0.35),0x302018,0,0.31,-0.08,true);
+  for(const x of [-0.49,0.49]) add(headGroup,S(0.095),SKIN,x,0,0);
+  add(headGroup,S(0.12),0xe8a58a,0,-0.06,0.5,true);
+  add(headGroup,B(0.42,0.1,0.08),0x64748b,0,-0.22,0.46,true);
+  const mouth=add(headGroup,B(0.22,0.045,0.04),0x7f1d1d,0,-0.34,0.43);
+  const [lEye,rEye]=[-0.18,0.18].map(x=>{
+    const m=new THREE.Mesh(S(0.06),new THREE.MeshBasicMaterial({color:0x0f172a}));
+    m.position.set(x,0.08,0.49); headGroup.add(m);
+    add(headGroup,Ring(0.13),0x111827,x,0.08,0.52); return m;
+  });
+  const brows=[-0.18,0.18].map(x=>add(headGroup,B(0.27,0.075,0.06),0x302018,x,0.28,0.46));
+  g.userData={headGroup,head:g, lEye,rEye,brows,mouth,legs,arms}; return g;
 }
 // --- Mensa ---
 const mensaGroup = new THREE.Group(); mensaGroup.visible = false; scene.add(mensaGroup);
@@ -2069,10 +2081,12 @@ HEROES.forEach(([name, skin, hair, style, shirt, w, h]) => {
     };
 
     let stamina = 100, exhausted = false;
+  let chaseBurst = 0, chaseCooldown = 0;
     let stuck = 0, sideTime = 0, side = 1;
     const oldStart = startGame;
     startGame = () => {
       stamina = 100; exhausted = false;
+      chaseBurst = 0; chaseCooldown = 2.5;
       stuck = sideTime = shake = 0;
       oldStart();
       if (mode !== 'boss') foe = foeMax = Math.round(100 * LEVELS[lv].foe);
@@ -2111,8 +2125,16 @@ HEROES.forEach(([name, skin, hair, style, shirt, w, h]) => {
       const chasing = state === 'play' && !phase && stunTimer <= 0 &&
         mode !== 'mensa' && mode !== 'flucht' && !holzmann.userData.noCollide;
       if (chasing && dt > 0) {
+        chaseCooldown = Math.max(0, chaseCooldown - dt);
+        chaseBurst = Math.max(0, chaseBurst - dt);
         const dist = flat(holzmann.position, player.position);
         const walked = flat(holzmann.position, lastSam);
+        // Sam startet gelegentlich einen kurzen Sprint, wenn du weit genug weg bist.
+        if (dist > 6 && chaseCooldown <= 0 && chaseBurst <= 0) {
+          chaseBurst = 1.15; chaseCooldown = 5.5;
+          if (typeof toast === 'function') toast('🏃 SAM HAT DICH ENTDECKT – ER RENNT!');
+          if (typeof sfx === 'function') sfx('alert');
+        }
         if (dist > 1.8 && walked < 0.6 * dt) stuck += dt;
         else stuck = 0;
         if (stuck > 0.35) { sideTime = 0.7; side = -side; stuck = 0; }
@@ -2122,7 +2144,7 @@ HEROES.forEach(([name, skin, hair, style, shirt, w, h]) => {
         move.multiplyScalar(0.4 / dt).add(player.position).sub(holzmann.position).setY(0);
         if (dist > 1 && move.lengthSq() > 0.001) {
           move.normalize();
-          let speed = LEVELS[lv].speed * (1 + rage * 0.01);
+          let speed = LEVELS[lv].speed * (1 + rage * 0.01) + (chaseBurst > 0 ? 2.1 : 0);
           if (sideTime > 0) {
             sideTime -= dt;
             move.set(-move.z * side, 0, move.x * side);
