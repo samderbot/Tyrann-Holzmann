@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spiel-Update – Grafik, Schwierigkeit und Bugfixes</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      box-sizing: border-box;
+      background: #111827;
+      color: #f9fafb;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    main {
+      max-width: 720px;
+      padding: 28px;
+      border: 1px solid #374151;
+      border-radius: 16px;
+      background: #1f2937;
+    }
+    code { color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Spiel-Update</h1>
+    <p>Diese Datei enthält das von dir gesendete Update-Skript.</p>
+    <p><strong>Wichtig:</strong> Das Skript ist kein vollständiges Spiel. Es benötigt den ursprünglichen Spielcode mit Three.js, den Spielobjekten und den Funktionen wie <code>startGame()</code>, <code>update()</code> und <code>animate()</code>. Ohne diesen Basiscode kann das Spiel nicht gestartet werden.</p>
+  </main>
+
+  <script>
+    // ===== UPDATE: Grafik, Schwierigkeit, Bugfixes =====
+    {
+      // --- Schwierigkeit ---
+      const LEVELS = [
+        { name: '🙂 Normal', dmg: 1, speed: 0.3, foe: 1, drain: 18, heal: 50 },
+        { name: '🔥 Schwer', dmg: 1.35, speed: 0.7, foe: 1.4, drain: 26, heal: 25 },
+        { name: '💀 Albtraum', dmg: 1.8, speed: 1.2, foe: 1.9, drain: 34, heal: 10 }
+      ];
+      let lv = 1;
+      try {
+        const s = Number(localStorage.getItem('sam_level') ?? 1);
+        if (LEVELS[s]) lv = s;
+      } catch {}
+      const lvBtn = document.createElement('button');
+      lvBtn.className = 'btn';
+      const showLevel = () => { lvBtn.textContent = 'Schwierigkeit: ' + LEVELS[lv].name; };
+      lvBtn.onclick = () => {
+        lv = (lv + 1) % LEVELS.length;
+        try { localStorage.setItem('sam_level', lv); } catch {}
+        showLevel();
+      };
+      showLevel();
+      $('startBtn').before(lvBtn);
+
+      // --- Grafik: Licht, Schatten, Spiegelungen ---
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.1;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      let ratio = Math.min(window.devicePixelRatio, 2);
+      renderer.setPixelRatio(ratio);
+      dir.color.setHex(0xfff0d9);
+      dir.shadow.normalBias = 0.03;
+
+      const envScene = new THREE.Scene();
+      const envMap = tex(16, 256, g => {
+        const f = g.createLinearGradient(0, 0, 0, 256);
+        f.addColorStop(0, '#ffffff');
+        f.addColorStop(0.45, '#bcd7f0');
+        f.addColorStop(0.55, '#8a7a68');
+        f.addColorStop(1, '#3a3028');
+        g.fillStyle = f;
+        g.fillRect(0, 0, 16, 256);
+      });
+      envScene.add(new THREE.Mesh(
+        new THREE.SphereGeometry(20, 24, 16),
+        new THREE.MeshBasicMaterial({ map: envMap, side: THREE.BackSide })
+      ));
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(envScene).texture;
+      scene.environmentIntensity = 0.4;
+      pmrem.dispose();
+
+      // Comic-Look durch realistische Materialien ersetzen
+      ink.visible = false;
+      const converted = new Map();
+      const upgradeMesh = m => {
+        const old = m.material;
+        if (!old || !old.isMeshToonMaterial) return;
+        if (!converted.has(old)) {
+          converted.set(old, new THREE.MeshStandardMaterial({
+            color: old.color, map: old.map, roughness: 0.62, metalness: 0.03,
+            transparent: old.transparent, opacity: old.opacity,
+            side: old.side, envMapIntensity: 0.4
+          }));
+        }
+        m.material = converted.get(old);
+      };
+      const upgradeAll = () => {
+        scene.traverse(o => {
+          if (!o.isMesh) return;
+          upgradeMesh(o);
+          if (o.material && o.material.isMaterial) o.material.needsUpdate = true;
+        });
+        converted.clear();
+      };
+      upgradeAll();
+      const oldAdd = add;
+      add = (...args) => {
+        const m = oldAdd(...args);
+        upgradeMesh(m);
+        converted.clear();
+        return m;
+      };
+
+      // Staub in der Luft
+      const dustPos = new Float32Array(180 * 3);
+      for (let i = 0; i < 180; i++) {
+        dustPos[i * 3] = (Math.random() - 0.5) * 26;
+        dustPos[i * 3 + 1] = Math.random() * 5;
+        dustPos[i * 3 + 2] = (Math.random() - 0.5) * 26;
+      }
+      const dustGeo = new THREE.BufferGeometry();
+      dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+      const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+        color: 0xfff4d6, size: 0.04, transparent: true, opacity: 0.5, depthWrite: false
+      }));
+      scene.add(dust);
+
+      // --- Vignette und Ausdauer-Balken ---
+      const vignette = document.createElement('div');
+      vignette.style.cssText = 'position:fixed;inset:0;pointer-events:none';
+      canvas.after(vignette);
+      const bar = document.createElement('div');
+      bar.style.cssText = 'position:fixed;left:50%;bottom:18px;width:160px;height:10px;' +
+        'transform:translateX(-50%);border-radius:6px;background:#0009;overflow:hidden;' +
+        'pointer-events:none;z-index:5;display:none';
+      const fill = document.createElement('div');
+      fill.style.height = '100%';
+      bar.append(fill);
+      document.body.append(bar);
+
+      // --- Bugfix: hängende Tasten, rechte Shift-Taste, Q-Dauerfeuer ---
+      const releaseAll = () => {
+        for (const k in keys) keys[k] = false;
+        touchSprint = false;
+        endJoy();
+      };
+      window.addEventListener('blur', releaseAll);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
+      window.addEventListener('keydown', e => {
+        if (e.code === 'ShiftRight') keys.ShiftLeft = true;
+        if (e.repeat && e.code === 'KeyQ') e.stopImmediatePropagation();
+      }, true);
+      window.addEventListener('keyup', e => {
+        if (e.code === 'ShiftRight') keys.ShiftLeft = false;
+      });
+
+      // --- Treffer ---
+      let shake = 0;
+      const oldHurt = hurt;
+      hurt = (n, msg) => {
+        oldHurt(Math.round(n * LEVELS[lv].dmg), msg);
+        hp = Math.max(0, hp);
+        invul = 1.2;
+        shake = 0.35;
+      };
+
+      // Bugfix: Gegner werden nicht mehr in Wände oder Tische geschlagen
+      const oldDamage = damage;
+      damage = (o, n) => {
+        oldDamage(o, n);
+        if (!o.userData.noCollide) collide(o.position, 0.5);
+      };
+
+      // Bugfix: Belohnungen am Rundenende werden nur einmal gezählt
+      const oldEnd = endGame;
+      endGame = win => { if (state !== 'end') oldEnd(win); };
+
+      // Bugfix: Bosse heilten dich immer voll, das HP-Upgrade war nutzlos
+      const oldSpawnBoss = spawnBoss;
+      spawnBoss = () => {
+        const before = hp;
+        oldSpawnBoss();
+        if (tier > 0) hp = Math.min(100, Math.max(0, before) + LEVELS[lv].heal);
+        foe = foeMax = Math.round(foeMax * LEVELS[lv].foe);
+      };
+
+      // --- Rundenstart ---
+      let stamina = 100, exhausted = false;
+      let stuck = 0, sideTime = 0, side = 1;
+      const oldStart = startGame;
+      startGame = () => {
+        stamina = 100; exhausted = false;
+        stuck = sideTime = shake = 0;
+        oldStart();
+        if (mode !== 'boss') foe = foeMax = Math.round(100 * LEVELS[lv].foe);
+        hemi.intensity = 1.0;
+        dir.intensity = 2.5;
+        upgradeAll();
+        updateHUD();
+      };
+      $('startBtn').onclick = startGame;
+      $('restartBtn').onclick = startGame;
+
+      // --- Ausdauer und klügerer Sam ---
+      const lastPlayer = new THREE.Vector3();
+      const lastSam = new THREE.Vector3();
+      const move = new THREE.Vector3();
+      let slowTime = 0;
+      const oldUpdate = update;
+      update = (dt, t) => {
+        const shift = keys.ShiftLeft, touch = touchSprint;
+        const moving = keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD ||
+          keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight ||
+          Math.hypot(joyX, joyY) > 0.15;
+        if ((shift || touch) && moving && !exhausted) stamina -= LEVELS[lv].drain * dt;
+        else stamina += 16 * dt;
+        stamina = Math.max(0, Math.min(100, stamina));
+        if (stamina === 0) exhausted = true;
+        if (stamina > 30) exhausted = false;
+
+        lastPlayer.copy(player.position);
+        lastSam.copy(holzmann.position);
+        if (exhausted) { keys.ShiftLeft = false; touchSprint = false; }
+        oldUpdate(dt, t);
+        keys.ShiftLeft = shift;
+        touchSprint = touch;
+        rage = Math.max(0, Math.min(100, rage));
+
+        const chasing = state === 'play' && !phase && stunTimer <= 0 &&
+          mode !== 'mensa' && mode !== 'flucht' && !holzmann.userData.noCollide;
+        if (chasing && dt > 0) {
+          const dist = flat(holzmann.position, player.position);
+          const walked = flat(holzmann.position, lastSam);
+          if (dist > 1.8 && walked < 0.6 * dt) stuck += dt;
+          else stuck = 0;
+          if (stuck > 0.35) { sideTime = 0.7; side = -side; stuck = 0; }
+
+          // Sam läuft dorthin, wo du gleich sein wirst
+          move.subVectors(player.position, lastPlayer).setY(0);
+          if (move.length() > 1) move.set(0, 0, 0);
+          move.multiplyScalar(0.4 / dt).add(player.position).sub(holzmann.position).setY(0);
+          if (dist > 1 && move.lengthSq() > 0.001) {
+            move.normalize();
+            let speed = LEVELS[lv].speed * (1 + rage * 0.01);
+            if (sideTime > 0) {
+              sideTime -= dt;
+              move.set(-move.z * side, 0, move.x * side);
+              speed += 3.5;
+            }
+            holzmann.position.addScaledVector(move, speed * dt);
+            collide(holzmann.position, 0.5);
+          }
+        }
+
+        if (shake > 0) {
+          shake = Math.max(0, shake - dt);
+          camera.position.x += (Math.random() - 0.5) * shake * 0.6;
+          camera.position.y += (Math.random() - 0.5) * shake * 0.6;
+        }
+
+        // Auf langsamen Geräten Auflösung senken
+        slowTime = dt > 0.03 ? slowTime + dt : Math.max(0, slowTime - dt);
+        if (slowTime > 3 && ratio > 1) {
+          ratio = 1;
+          renderer.setPixelRatio(1);
+        }
+      };
+
+      // --- Anzeige pro Bild ---
+      const oldAnimate = animate;
+      animate = () => {
+        oldAnimate();
+        const now = performance.now() / 1000;
+        dust.rotation.y = now * 0.015;
+        dust.position.y = Math.sin(now * 0.4) * 0.2;
+        bar.style.display = state === 'play' ? 'block' : 'none';
+        fill.style.width = stamina + '%';
+        fill.style.background = exhausted ? '#f43f5e' : '#22c55e';
+        const danger = state === 'play' && hp < 35
+          ? 0.35 + Math.sin(now * 5) * 0.12 : 0;
+        vignette.style.background = danger
+          ? `radial-gradient(circle,transparent 50%,rgba(200,0,30,${danger}))`
+          : 'radial-gradient(circle,transparent 60%,rgba(0,0,0,.35))';
+      };
+    }
+  </script>
+</body>
+</html>
