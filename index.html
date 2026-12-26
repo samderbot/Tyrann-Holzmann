@@ -690,11 +690,12 @@ add(prisonGroup,B(8,.12,.55),0x1e293b,0,5.05,0);
 for(const x of [-5,0,5]){add(prisonGroup,B(2.2,.12,.65),0xe2e8f0,x,4.96,0);const lamp=new THREE.PointLight(0xb9dcff,.8,13);lamp.position.set(x,4.7,0);prisonGroup.add(lamp);}
 add(prisonGroup,B(5.5,.18,5.8),0x394b5b,-7,.12,-4.5);add(prisonGroup,B(2.4,.55,3.4),0x64748b,-7.8,.42,-4.2,true);add(prisonGroup,B(2.15,.18,3.1),0x9ca3af,-7.8,.78,-4.2);add(prisonGroup,B(1.45,.16,.65),0xe2e8f0,-7.8,.91,-5.25);
 add(prisonGroup,B(.8,.8,.65),0x94a3b8,-9.4,.55,-1.7);add(prisonGroup,C(.18,.5),0xdbeafe,-9.4,1.05,-1.7);add(prisonGroup,B(1.8,.12,.8),0x475569,-4.6,.8,-1.5);
-for(let x=-9.5;x<=-4.5;x+=.5)add(prisonGroup,C(.045,3.35),0x263746,x,1.68,-1.25);
-add(prisonGroup,B(5.2,.09,.1),0x94a3b8,-7,2.9,-1.25);
-const prisonCellDoor=new THREE.Group();prisonCellDoor.position.set(-4.5,0,-1.25);prisonGroup.add(prisonCellDoor);
-for(const x of [0,.45,.9,1.35])add(prisonCellDoor,C(.045,3.35),0xcbd5e1,x,1.68,0);
-add(prisonCellDoor,B(1.7,.09,.1),0x94a3b8,.65,2.9,0);
+// Sicherheitsgitter quer durch den Zellenblock; das Tor sitzt exakt am Schlüssel-Schloss-Punkt.
+for(let x=-9;x<=9;x+=.5)if(x<6||x>8)add(prisonGroup,C(.045,3.35),0x263746,x,1.68,-2);
+add(prisonGroup,B(20,.09,.1),0x94a3b8,0,2.9,-2);
+const prisonCellDoor=new THREE.Group();prisonCellDoor.position.set(7,0,-2);prisonGroup.add(prisonCellDoor);
+for(const x of [-1,0,1])add(prisonCellDoor,C(.06,3.35),0xcbd5e1,x,1.68,0);
+add(prisonCellDoor,B(2.2,.09,.1),0x94a3b8,0,2.9,0);
 const prisonKey=new THREE.Group();prisonKey.position.set(7,.4,-4.5);prisonGroup.add(prisonKey);add(prisonKey,new THREE.TorusGeometry(.18,.055,8,16),0xfacc15,0,0,0,true);add(prisonKey,B(.07,.42,.07),0xfacc15,0,-.28,0);nameTag(prisonKey,'ZELLENSCHLÜSSEL').position.y=1.25;
 add(prisonGroup,B(2.2,3.5,.28),0x1e293b,0,1.75,7.78,true);add(prisonGroup,B(1.8,3.1,.08),0x475569,0,1.75,7.59);plane(prisonGroup,2.2,.55,label('AUSGANG','#15803d'),0,3.9,7.55);
 for(let i=0;i<8;i++)add(prisonGroup,B(.55,.035,.12),0xfacc15,-2.2+i*.62,.02,5.9);
