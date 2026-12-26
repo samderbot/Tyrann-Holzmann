@@ -1891,17 +1891,20 @@ function update(dt, t) {
   }
 
   if (theo.visible && theoCd <= 0 && flat(player.position, theo.position) < 1.8) { theoCd = 9; alertT = 2.5; sfx('petz'); rage = Math.min(100, rage + 12); toast(`🤓 ${theo.userData.name} petzt! +12 Wut`); }
-  if (phase === 0 && area === 'klasse' && classGroup.visible) {
-    for (const n of npcs) {
-      if (!n.visible) continue;
-      const u = n.userData;
-      if (!u.wanderTo || u.wanderT <= 0) {
-        u.wanderT = 2 + Math.random() * 3;
-        u.wanderTo = new THREE.Vector3((Math.random() - 0.5) * 16, 0, (Math.random() - 0.5) * 16);
-      }
-      u.wanderT -= dt;
-      if (flat(n.position, u.wanderTo) > 0.5) go(n, u.wanderTo, 1.1, dt, t);
-    }
+  if(phase===0&&area==='klasse'&&classGroup.visible){
+    const routes=[
+      [[-8.1,-9.2],[-8.1,-4.3],[-8.1,.2],[-8.1,5.8],[-8.1,9.5],[-5.8,9.5],[-5.8,5.8],[-5.8,.2],[-5.8,-4.3],[-5.8,-9.2]],
+      [[8.1,9.5],[8.1,5.8],[8.1,.2],[8.1,-4.3],[8.1,-9.2],[5.8,-9.2],[5.8,-4.3],[5.8,.2],[5.8,5.8],[5.8,9.5]],
+      [[0,9.5],[1.8,9.5],[1.8,5.8],[1.8,.2],[1.8,-4.3],[1.8,-9.2],[-1.8,-9.2],[-1.8,-4.3],[-1.8,.2],[-1.8,5.8],[-1.8,9.5]]
+    ];
+    npcs.forEach((n,i)=>{
+      if(!n.visible)return;
+      const u=n.userData,route=routes[i];
+      if(u.routeIndex===undefined){u.routeIndex=0;n.position.set(route[0][0],0,route[0][1]);}
+      const wp=route[u.routeIndex],target=new THREE.Vector3(wp[0],0,wp[1]);
+      if(flat(n.position,target)<.42)u.routeIndex=(u.routeIndex+1)%route.length;
+      else{go(n,target,1.25,dt,t);walk(n,true,t*1.1+i);}
+    });
   }
   if (moT <= 0) { moT = 10; if (mode !== 'flucht' && mode !== 'boss') throwPlane(mo); }
 
