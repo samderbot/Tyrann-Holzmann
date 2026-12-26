@@ -162,6 +162,19 @@
   .menu-card { max-height: 96vh; overflow-y: auto; touch-action: pan-y; }
   #menuOverlay { justify-content: flex-start !important; padding-left: 12px; background: linear-gradient(90deg, rgba(76,29,149,.55) 40%, rgba(76,29,149,.08) 75%) !important; backdrop-filter: none !important; }
   #menuOverlay .menu-card { width: min(360px, 92vw) !important; }
+  /* Cinematisches Redesign des Hauptmenüs */
+  body{background:#080f1c}
+  #menuOverlay{justify-content:flex-start!important;padding:clamp(18px,4vw,58px)!important;background:linear-gradient(90deg,rgba(5,12,24,.94),rgba(5,12,24,.76) 42%,rgba(5,12,24,.12))!important}
+  #bgOrbs i{filter:blur(75px);opacity:.24}
+  .menu-card{width:min(440px,92vw)!important;padding:clamp(20px,3vw,30px)!important;gap:13px!important;border:1px solid rgba(148,190,220,.25)!important;border-radius:24px!important;background:linear-gradient(145deg,rgba(9,24,43,.97),rgba(14,35,57,.94))!important;box-shadow:0 28px 90px #0009,inset 0 1px #ffffff18!important;font-family:system-ui,-apple-system,Segoe UI,sans-serif!important}
+  .menu-title{font-size:clamp(34px,5vw,48px)!important;line-height:.98!important;letter-spacing:-.055em!important;color:#f8fafc}
+  .menu-title span{display:inline-block;margin-top:7px;color:#67d8f4!important;font-size:.55em;line-height:1.15;text-shadow:none!important;letter-spacing:-.025em}
+  .menu-sub,.stats-row{color:#b8c8d8!important}.menu-section{color:#75d8ef!important;letter-spacing:.08em;text-transform:uppercase;font-size:10px!important}
+  #profileBar{background:#ffffff0b!important;border-color:#ffffff18!important;border-radius:14px!important}#profileAvatar{width:42px;height:42px;display:grid;place-items:center;background:#173650;border-radius:12px}#profileVersion{color:#8da9bf!important}
+  .menu-card .mode-btn{background:rgba(255,255,255,.045)!important;border:1px solid rgba(148,163,184,.17)!important;border-radius:13px!important}.menu-card .mode-btn.active{background:linear-gradient(135deg,#0e7490aa,#2563eb55)!important;outline:1px solid #67e8f9!important}
+  .menu-card #startBtn{background:linear-gradient(100deg,#67e8f9,#38bdf8 55%,#60a5fa)!important;color:#071827!important;border-radius:14px!important;font-weight:900;box-shadow:0 9px 28px #38bdf833}.stats-row{border-color:#ffffff18!important;font-size:11px!important}
+  .menu-card .hero-btn{background:#ffffff0a!important;border-radius:11px!important}.menu-card .hero-btn.selected{outline:1px solid #67e8f9!important;box-shadow:0 0 18px #38bdf833!important}
+  @media(max-width:768px){#menuOverlay{justify-content:center!important;padding:10px!important;background:rgba(4,12,23,.82)!important}#menuOverlay .menu-card{max-height:96vh;width:min(430px,96vw)!important;padding:16px!important}}
 </style>
 </head>
 <body>
