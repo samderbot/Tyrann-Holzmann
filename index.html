@@ -537,17 +537,35 @@ function nameTag(g, text) {
 }
 function createChild(hair, style, shirt, skin = SKIN) {
   const g = new THREE.Group();
-  const dark = 0x172033, shoe = 0x0b1220;
+  // Outfit-Variante aus der Shirtfarbe: Hoodie, Collegejacke, T-Shirt oder Hemd.
+  const outfit = (shirt >>> 0) % 4;
+  const pants = [0x26354f, 0x334155, 0x202938, 0x57534e][outfit];
+  const shoe = [0x0b1220, 0x292524, 0x111827, 0x374151][outfit];
   const legs = [-0.19, 0.19].map(x => {
-    const l = limb(g, x, 0.66, 0.68, 0.22, 0x26354f);
+    const l = limb(g, x, 0.66, 0.68, 0.22, pants);
     add(l, B(0.27, 0.13, 0.38), shoe, 0, -0.65, 0.08, true);
+    if (outfit === 2) add(l, B(0.25, 0.045, 0.06), 0x94a3b8, 0, -0.36, 0.13);
     return l;
   });
-  // Hoodie / jacket with layered collar and zipper
-  add(g, new THREE.CapsuleGeometry(0.39, 0.43, 6, 12), shirt, 0, 1.18, 0, true);
-  add(g, B(0.13, 0.62, 0.035), 0xe2e8f0, 0, 1.18, 0.36, true);
-  add(g, B(0.34, 0.12, 0.05), dark, 0, 1.55, 0.05, true);
-  add(g, B(0.42, 0.12, 0.04), 0x0f172a, 0, 0.88, 0.22);
+  // Unterschiedliche Oberteile mit sichtbaren Details
+  add(g, new THREE.CapsuleGeometry(outfit === 1 ? 0.42 : 0.39, 0.43, 6, 12), shirt, 0, 1.18, 0, true);
+  if (outfit === 0) {
+    add(g, B(0.13, 0.62, 0.035), 0xe2e8f0, 0, 1.18, 0.36, true);
+    add(g, B(0.34, 0.12, 0.05), 0x0f172a, 0, 1.55, 0.05, true);
+    add(g, B(0.34, 0.22, 0.06), shirt, 0, 0.99, 0.35);
+  } else if (outfit === 1) {
+    add(g, B(0.12, 0.64, 0.05), 0xf8fafc, 0, 1.18, 0.38);
+    add(g, B(0.27, 0.34, 0.055), 0xfacc15, -0.2, 1.13, 0.38);
+    add(g, B(0.27, 0.34, 0.055), 0xfacc15, 0.2, 1.13, 0.38);
+  } else if (outfit === 2) {
+    add(g, B(0.58, 0.07, 0.05), 0xffffff, 0, 1.43, 0.35);
+    add(g, B(0.12, 0.35, 0.05), 0xffffff, 0.22, 1.12, 0.36);
+  } else {
+    add(g, B(0.14, 0.5, 0.05), 0xf8fafc, 0, 1.18, 0.37);
+    add(g, B(0.24, 0.18, 0.06), 0x1e293b, -0.2, 1.02, 0.37);
+    add(g, B(0.24, 0.18, 0.06), 0x1e293b, 0.2, 1.02, 0.37);
+  }
+  add(g, B(0.34, 0.12, 0.05), 0x0f172a, 0, 0.88, 0.22);
   const arms = [-0.48, 0.48].map(x => limb(g, x, 1.38, 0.58, 0.17, shirt, skin));
   arms.forEach((arm, i) => { arm.rotation.z = i ? -0.08 : 0.08; });
   add(g, S(0.39), skin, 0, 1.91, 0, true);
@@ -1056,16 +1074,17 @@ function aftermath(dt, t) {
         scene.remove(ambulance); ambulance = null;
         rescueStage = 3; phaseT = 0;
         policeCars = [makeCar(), makeCar(), makeCar()];
-        policeCars[0].position.set(17.2, 0, -18); policeCars[1].position.set(20, 0, -18); policeCars[2].position.set(22.8, 0, -18);
-        toast('🚓 Viele Polizeiwagen kommen angerast …');
+        // Eine Spur, hintereinander: 6.5 m Abstand für die langen Fahrzeuge.
+        policeCars.forEach((pc, i) => pc.position.set(20, 0, -18 - i * 6.5));
+        toast('🚓 Drei Streifenwagen fahren hintereinander an …');
       }
     } else if (rescueStage === 3) {
-      const stops = [-4, -4, -4];
+      const stops = [-4, -10.5, -17];
       policeCars.forEach((pc, i) => { pc.position.z = Math.min(stops[i], pc.position.z + dt * 10); });
-      look = policeCars[1].position;
+      look = policeCars[0].position;
       if (phaseT > 2.5) {
         phase = 2; holzmann.visible = false; rescueStage = 0; wave();
-        cops.forEach((c, i) => { const pc = policeCars[i % policeCars.length]; if (pc) c.position.set(pc.position.x + (i % 2 ? 1.2 : -1.2), 0, pc.position.z + 1.8); });
+        cops.forEach((c, i) => { const pc = policeCars[Math.min(2, Math.floor(i / 2))]; if (pc) c.position.set(pc.position.x + (i % 2 ? 1.7 : -1.7), 0, pc.position.z + 2.8); });
       }
     }
   } else {
