@@ -1344,6 +1344,7 @@ function surrender() {
 }
 function startPrison() {
   phase = 5; phaseT = 0; state = 'play';
+  menuStage.visible = false;
   for (const k of [classGroup, yardGroup, mensaGroup, gymGroup, flurGroup]) k.visible = false;
   prisonGroup.visible = true;
   scene.background = new THREE.Color(0x1e293b); scene.fog.color.set(0x1e293b);
@@ -1562,7 +1563,7 @@ function showRoom() {
   pickups.forEach(p => p.m.visible = school && p.room === area && !owned.includes(p.id));
 }
 function setArea(to) {
-  const from = area; area = to; doorWait = 0.3;
+  const from = area; area = to; doorWait = 0.3; menuStage.visible = false;
   for (const k in AREAS) AREAS[k].g.visible = k === to;
   const sky = to === 'hof' ? 0x7dd3fc : 0xdbeafe;
   scene.background = new THREE.Color(sky); scene.fog.color.set(sky);
@@ -1591,6 +1592,7 @@ function startGame() {
   [...projectiles, ...items, ...bits].forEach(o => scene.remove(o));
   projectiles.length = items.length = bits.length = 0;
   const isYard = mode === 'pause' || mode === 'boss';
+   menuStage.visible = false;
   classGroup.visible = !isYard && mode !== 'mensa'; yardGroup.visible = isYard; mensaGroup.visible = mode === 'mensa';
   const sky = isYard ? 0x7dd3fc : 0xdbeafe;
   scene.background = new THREE.Color(sky); scene.fog.color.set(sky);
@@ -1938,10 +1940,11 @@ function animate() {
   const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
   npcs.forEach((n, i) => n.position.y = Math.abs(Math.sin(t * 2.5 + i)) * 0.06);
   if (state === 'menu') {
-    player.position.set(0, Math.sin(t * 1.6) * 0.04, 7.6); player.rotation.y = Math.sin(t * 0.6) * 0.5; walk(player, false, t);
-    lena.position.set(-1.6, 0, 7.2); theo.position.set(1.6, 0, 7.2); mo.position.set(-0.8, 0, 5.8);
-    camera.position.set(-1.2, 2.0, 11.5); camera.lookAt(-1.2, 1.1, 7.0);
-    hemi.intensity = 1.9; dir.intensity = 2.4;
+    menuStage.visible = true; classGroup.visible = false; yardGroup.visible = mensaGroup.visible = flurGroup.visible = gymGroup.visible = prisonGroup.visible = false;
+    player.position.set(0, Math.sin(t * 1.6) * 0.04, 5.7); player.rotation.y = Math.sin(t * 0.6) * 0.5; walk(player, false, t);
+    lena.position.set(-2.2, 0, 5.1); theo.position.set(2.2, 0, 5.1); mo.position.set(-4.2, 0, 5.8);
+    camera.position.set(-0.8, 5.2, 15.8); camera.lookAt(-0.8, 2.4, 1.8);
+    hemi.intensity = 1.25; dir.intensity = 2.0;
   } else if (state === 'play') update(dt, t);
   else if (state === 'talk') {
     const k = talkTarget === holzmann ? holzmann.scale.x : 1, p = talkTarget.position;
