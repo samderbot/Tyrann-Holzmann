@@ -1092,6 +1092,7 @@ function aftermath(dt, t) {
       if (ambulance.position.z > 22) {
         scene.remove(ambulance); ambulance = null;
         rescueStage = 3; phaseT = 0;
+        if(car){scene.remove(car);car=null;} // Das alte Einzelauto auf der Straße entfernen.
         policeCars = [makeCar(), makeCar(), makeCar()];
         // Eine Spur, hintereinander: 6.5 m Abstand für die langen Fahrzeuge.
         policeCars.forEach((pc, i) => pc.position.set(20, 0, -18 - i * 6.5));
