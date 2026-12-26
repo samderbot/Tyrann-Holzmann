@@ -435,6 +435,18 @@ plane(yardGroup, 6, 40, tex(120, 800, g => {
 }), 20, 0.01, 0, true);
 plane(yardGroup, 3, 0.8, label('STRASSE', '#0f172a'), 20, 0.02, 12, true);
 
+// Parkplatz VOR der Schule: eigener asphaltierter Bereich außerhalb des Schulhofs.
+add(yardGroup, B(13, 0.12, 29), 0x475569, 11.5, -0.015, 0.5);
+for (let i = 0; i < 5; i++) {
+  const z = -11 + i * 5.4;
+  add(yardGroup, B(0.09, 0.025, 4.7), 0xf8fafc, 7.2 + i * 2.15, 0.06, z);
+}
+add(yardGroup, B(0.12, 0.03, 28), 0xfacc15, 5.1, 0.06, 0.5);
+add(yardGroup, B(0.12, 0.03, 28), 0xfacc15, 17.9, 0.06, 0.5);
+add(yardGroup, B(12.8, 0.08, 0.12), 0x334155, 11.5, 0.04, -14.1);
+plane(yardGroup, 4.5, 0.9, label('PARKPLATZ', '#1e293b'), 11.5, 1.6, -13.9);
+
+
 const flurGroup = new THREE.Group(), gymGroup = new THREE.Group();
 flurGroup.visible = gymGroup.visible = false; scene.add(flurGroup, gymGroup);
 function doorway(g, x, z, text) {
@@ -1022,7 +1034,7 @@ function aftermath(dt, t) {
           p.set(0, 0.4, -8); holzmann.rotation.set(-Math.PI / 2, 0, 0);
           bed.position.set(0, 0.65, -8); bed.visible = true;
           a.position.set(-1, 0, -8); b.position.set(1, 0, -8);
-          ambulance = makeAmbulance(); ambulance.position.set(6, 0, -8);
+          ambulance = makeAmbulance(); ambulance.position.set(20, 0, -8); ambulance.rotation.y = -Math.PI / 2;
           toast('🚑 Sanaeter bringen Sam zum Krankenwagen …');
         }
       }
@@ -1038,22 +1050,22 @@ function aftermath(dt, t) {
         sfx('siren'); toast('🚑 Der Krankenwagen faehrt Sam ins Krankenhaus …');
       }
     } else if (rescueStage === 2) {
-      ambulance.position.x += dt * 10;
+      ambulance.position.z += dt * 10;
       look = ambulance.position;
-      if (ambulance.position.x > 26) {
+      if (ambulance.position.z > 22) {
         scene.remove(ambulance); ambulance = null;
         rescueStage = 3; phaseT = 0;
         policeCars = [makeCar(), makeCar(), makeCar()];
-        policeCars[0].position.set(20, 0, -18); policeCars[1].position.set(20, 0, -14); policeCars[2].position.set(20, 0, -10);
+        policeCars[0].position.set(17.2, 0, -18); policeCars[1].position.set(20, 0, -18); policeCars[2].position.set(22.8, 0, -18);
         toast('🚓 Viele Polizeiwagen kommen angerast …');
       }
     } else if (rescueStage === 3) {
-      const stops = [-4, -1, 2];
+      const stops = [-4, -4, -4];
       policeCars.forEach((pc, i) => { pc.position.z = Math.min(stops[i], pc.position.z + dt * 10); });
-      look = policeCars[0].position;
+      look = policeCars[1].position;
       if (phaseT > 2.5) {
         phase = 2; holzmann.visible = false; rescueStage = 0; wave();
-        cops.forEach((c, i) => { const pc = policeCars[i % policeCars.length]; if (pc) c.position.copy(pc.position); });
+        cops.forEach((c, i) => { const pc = policeCars[i % policeCars.length]; if (pc) c.position.set(pc.position.x + (i % 2 ? 1.2 : -1.2), 0, pc.position.z + 1.8); });
       }
     }
   } else {
@@ -1349,15 +1361,20 @@ function arrestRouteToYard() {
   return route.length ? route : ['hof'];
 }
 function makeCar() {
+  // Eigenständiger Streifenwagen (kein Krankenwagen-Modell).
   const g = new THREE.Group();
-  add(g, B(5, 2.3, 2.4), 0xf8fafc, -0.6, 1.8, 0, true);
-  add(g, B(1.4, 1.5, 2.4), 0xf8fafc, 2.6, 1.4, 0, true);
-  add(g, B(5.02, 0.45, 2.42), 0x1d4ed8, -0.6, 1.35, 0);
-  add(g, B(0.1, 0.8, 2.1), 0x93c5fd, 1.95, 2.45, 0);
-  for (const x of [-2.2, -0.9, 0.9]) add(g, B(0.9, 0.7, 2.44), 0x93c5fd, x, 2.3, 0);
-  add(g, B(0.5, 0.3, 0.8), 0x2563eb, 0.6, 3.1, -0.5); add(g, B(0.5, 0.3, 0.8), 0xef4444, 0.6, 3.1, 0.5);
-  for (const x of [-2.1, 2.2]) for (const z of [-1.25, 1.25]) add(g, C(0.6, 0.4), 0x111827, x, 0.6, z, true).rotation.x = Math.PI / 2;
-  plane(g, 2.6, 0.65, label('POLIZEI', '#1d4ed8'), -0.6, 1.35, 1.23);
+  add(g, B(4.5, 0.72, 1.9), 0xf8fafc, 0, 0.92, 0, true);
+  add(g, B(2.35, 0.82, 1.72), 0x1e3a8a, -0.12, 1.62, 0, true);
+  add(g, B(1.15, 0.7, 1.74), 0x93c5fd, -0.12, 1.68, 0);
+  add(g, B(0.12, 0.65, 1.82), 0x1e3a8a, 1.55, 1.55, 0);
+  add(g, B(1.2, 0.12, 1.94), 0x1d4ed8, 0, 1.18, 0);
+  for (const x of [-1.45, 1.45]) for (const z of [-0.98, 0.98]) {
+    add(g, C(0.42, 0.22), 0x111827, x, 0.48, z, true).rotation.x = Math.PI / 2;
+    add(g, C(0.2, 0.23), 0x94a3b8, x, 0.48, z, false).rotation.x = Math.PI / 2;
+  }
+  add(g, B(0.72, 0.16, 0.28), 0x2563eb, 0, 2.12, -0.22);
+  add(g, B(0.72, 0.16, 0.28), 0xef4444, 0, 2.12, 0.22);
+  plane(g, 1.65, 0.32, label('POLIZEI', '#1e3a8a'), 0, 1.2, 0.96);
   g.position.set(20, 0, -4); g.rotation.y = -Math.PI / 2; scene.add(g); return g;
 }
 function escort(dt, t) {
