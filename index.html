@@ -679,32 +679,27 @@ add(menuStage,new THREE.CylinderGeometry(2.85,3.05,.18,48),0x334155,0,.39,5.4);
 for(const x of [-13,13]){const lamp=new THREE.SpotLight(0x9bdcff,55,24,Math.PI/5,.45,1.4);lamp.position.set(x,8,2);lamp.target.position.set(0,1,5);menuStage.add(lamp,lamp.target);}
 classGroup.visible=false;
 
-const prisonGroup = new THREE.Group(); prisonGroup.visible = false; scene.add(prisonGroup);
-plane(prisonGroup, 20, 14, tex(400, 280, g => {
-  g.fillStyle = '#334155'; g.fillRect(0, 0, 400, 280);
-  g.strokeStyle = '#1e293b'; g.lineWidth = 2;
-  for (let i = 0; i <= 400; i += 40) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 280); g.stroke(); }
-  for (let j = 0; j <= 280; j += 40) { g.beginPath(); g.moveTo(0, j); g.lineTo(400, j); g.stroke(); }
-  g.fillStyle = '#1e293b';
-  for (let i = 0; i < 20; i++) { g.beginPath(); g.arc(Math.random() * 400, Math.random() * 280, 8 + Math.random() * 20, 0, 7); g.fill(); }
-}), 0, 0, 0, true);
-add(prisonGroup, B(20, 4, 0.4), 0x475569, 0, 2, -7);
-add(prisonGroup, B(20, 4, 0.4), 0x475569, 0, 2, 7);
-for (const x of [-10, 10]) add(prisonGroup, B(0.4, 4, 14), 0x475569, x, 2, 0);
-for (let x = -9; x <= 9; x++) if (x < 6 || x > 8) add(prisonGroup, C(0.06, 3), 0x3f3f46, x, 1.5, -2);
-const prisonCellDoor = new THREE.Group(); prisonCellDoor.position.set(7, 0, -2); prisonGroup.add(prisonCellDoor);
-for (const x of [-1, 0, 1]) add(prisonCellDoor, C(0.06, 3), 0x3f3f46, x, 1.5, 0);
-add(prisonGroup, B(1.4, 0.5, 3.1), 0x64748b, -6, 0.25, -4.5, true);
-add(prisonGroup, B(1.3, 0.12, 3), 0xf8fafc, -6, 0.5, -4.5, true);
-const prisonKey = new THREE.Group(); prisonKey.position.set(7, 0.4, -4.5); prisonGroup.add(prisonKey);
-add(prisonKey, new THREE.TorusGeometry(0.15, 0.05, 6, 12), 0xfacc15, 0, 0, 0, true);
-add(prisonKey, B(0.05, 0.3, 0.05), 0xfacc15, 0, -0.25, 0);
-nameTag(prisonKey, 'Schlüssel').position.y = 1.2;
-add(prisonGroup, B(2, 3, 0.2), 0x9a3412, 0, 1.5, 6.8, true);
-plane(prisonGroup, 2, 0.5, label('AUSGANG', '#16a34a'), 0, 3.4, 6.75);
-for (let i = 0; i < 12; i++) add(prisonGroup, B(0.3, 0.02, 0.4), 0xe2e8f0, (Math.random() - 0.5) * 16, 0.02, (Math.random() - 0.5) * 10);
-plane(prisonGroup, 3, 1, label('AUSBRUCH?', '#7f1d1d'), 0, 2.5, -6.75);
-add(prisonGroup, C(0.3, 0.5), 0x3f3f46, 8, 0.25, 4, true);
+const prisonGroup=new THREE.Group();prisonGroup.visible=false;scene.add(prisonGroup);
+// Neues Gefängnis: Beton, vergitterte Fenster, Zellenbett und Sicherheitstür.
+add(prisonGroup,B(22,.18,16),0x64748b,0,-.12,0);
+plane(prisonGroup,22,16,tex(512,384,g=>{g.fillStyle='#66717d';g.fillRect(0,0,512,384);g.strokeStyle='#7d8995';g.lineWidth=3;for(let y=0;y<384;y+=48){g.beginPath();g.moveTo(0,y);g.lineTo(512,y);g.stroke();}for(let x=0;x<512;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,384);g.stroke();}}),0,0,0,true);
+add(prisonGroup,B(22,5,.35),0x526170,0,2.5,-8);add(prisonGroup,B(22,5,.35),0x526170,0,2.5,8);
+for(const x of [-11,11])add(prisonGroup,B(.35,5,16),0x526170,x,2.5,0);
+for(const x of [-7,0,7]){add(prisonGroup,B(3.2,1.35,.12),0x172b3b,x,3.8,-7.78);for(let k=-1;k<=1;k++)add(prisonGroup,B(.07,1.3,.1),0x94a3b8,x+k*.8,3.8,-7.68);}
+add(prisonGroup,B(8,.12,.55),0x1e293b,0,5.05,0);
+for(const x of [-5,0,5]){add(prisonGroup,B(2.2,.12,.65),0xe2e8f0,x,4.96,0);const lamp=new THREE.PointLight(0xb9dcff,.8,13);lamp.position.set(x,4.7,0);prisonGroup.add(lamp);}
+add(prisonGroup,B(5.5,.18,5.8),0x394b5b,-7,.12,-4.5);add(prisonGroup,B(2.4,.55,3.4),0x64748b,-7.8,.42,-4.2,true);add(prisonGroup,B(2.15,.18,3.1),0x9ca3af,-7.8,.78,-4.2);add(prisonGroup,B(1.45,.16,.65),0xe2e8f0,-7.8,.91,-5.25);
+add(prisonGroup,B(.8,.8,.65),0x94a3b8,-9.4,.55,-1.7);add(prisonGroup,C(.18,.5),0xdbeafe,-9.4,1.05,-1.7);add(prisonGroup,B(1.8,.12,.8),0x475569,-4.6,.8,-1.5);
+for(let x=-9.5;x<=-4.5;x+=.5)add(prisonGroup,C(.045,3.35),0x263746,x,1.68,-1.25);
+add(prisonGroup,B(5.2,.09,.1),0x94a3b8,-7,2.9,-1.25);
+const prisonCellDoor=new THREE.Group();prisonCellDoor.position.set(-4.5,0,-1.25);prisonGroup.add(prisonCellDoor);
+for(const x of [0,.45,.9,1.35])add(prisonCellDoor,C(.045,3.35),0xcbd5e1,x,1.68,0);
+add(prisonCellDoor,B(1.7,.09,.1),0x94a3b8,.65,2.9,0);
+const prisonKey=new THREE.Group();prisonKey.position.set(7,.4,-4.5);prisonGroup.add(prisonKey);add(prisonKey,new THREE.TorusGeometry(.18,.055,8,16),0xfacc15,0,0,0,true);add(prisonKey,B(.07,.42,.07),0xfacc15,0,-.28,0);nameTag(prisonKey,'ZELLENSCHLÜSSEL').position.y=1.25;
+add(prisonGroup,B(2.2,3.5,.28),0x1e293b,0,1.75,7.78,true);add(prisonGroup,B(1.8,3.1,.08),0x475569,0,1.75,7.59);plane(prisonGroup,2.2,.55,label('AUSGANG','#15803d'),0,3.9,7.55);
+for(let i=0;i<8;i++)add(prisonGroup,B(.55,.035,.12),0xfacc15,-2.2+i*.62,.02,5.9);
+add(prisonGroup,B(1.4,.9,.8),0x475569,8.5,.45,4.8,true);add(prisonGroup,B(1.1,.08,.5),0x94a3b8,8.5,.94,4.8);
+plane(prisonGroup,3.5,.7,label('BLOCK A • ZELLE 03','#172554'),0,4.5,-7.78);
 const prisonGuardPts = [[[-6, 2], [6, 2], [-6, 5], [6, 5]], [[6, 5], [6, 2], [-6, 5], [-6, 2]], [[0, 3], [4, 4], [0, 5], [-4, 4]]];
 const prisonGuards = prisonGuardPts.map((pts, i) => {
   const n = createChild(0x111827, '', 0x1f2633);
