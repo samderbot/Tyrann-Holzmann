@@ -668,6 +668,17 @@ const npcs = [['Lena', -10.5, 3.7, 0x92400e, 'ponytail', 0xf43f5e], ['Theo', 10.
 });
 const [lena, theo, mo] = npcs;
 
+// Eigene 3D-Bühne fürs Hauptmenü mit Podest, Wandpaneelen und Licht.
+const menuStage=new THREE.Group();scene.add(menuStage);
+add(menuStage,B(34,.3,25),0x14283a,0,-.2,0);add(menuStage,B(34,.18,25),0x263e50,0,-.02,0);
+add(menuStage,B(34,9,.5),0x10263a,0,4.4,-10.5);add(menuStage,B(33,.18,.5),0x38bdf8,0,.2,-10.15);
+for(const x of [-12,-6,0,6,12]){add(menuStage,B(.08,7,.08),0x3c6179,x,4.1,-10.18);add(menuStage,B(4.5,.08,.08),0x3c6179,x,7.5,-10.18);}
+add(menuStage,B(8,1.1,.5),0x0b1725,0,6.7,-9.9);plane(menuStage,7.6,.85,label('SAM • SCHULCHAOS','#123a52'),0,6.7,-9.62);
+add(menuStage,new THREE.CylinderGeometry(3.2,3.5,.28,48),0x0e7490,0,.18,5.4,true);
+add(menuStage,new THREE.CylinderGeometry(2.85,3.05,.18,48),0x334155,0,.39,5.4);
+for(const x of [-13,13]){const lamp=new THREE.SpotLight(0x9bdcff,55,24,Math.PI/5,.45,1.4);lamp.position.set(x,8,2);lamp.target.position.set(0,1,5);menuStage.add(lamp,lamp.target);}
+classGroup.visible=false;
+
 const prisonGroup = new THREE.Group(); prisonGroup.visible = false; scene.add(prisonGroup);
 plane(prisonGroup, 20, 14, tex(400, 280, g => {
   g.fillStyle = '#334155'; g.fillRect(0, 0, 400, 280);
